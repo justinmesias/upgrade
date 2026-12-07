@@ -1,2 +1,2 @@
 /*! UPgrade (c) 2026 John Justin C. Mesias. All rights reserved. Unauthorized copying prohibited. */
-window.UPGRADE_CONFIG={supabaseUrl:"https://xahtefavkxuzxyalzuif.supabase.co",supabaseKey:"sb_publishable_9Z1SO2XGFvSQ2emDpkbJwg_yimfzspm",allowedDomain:"up.edu.ph",version:"0.5.2"};
+window.UPGRADE_CONFIG={supabaseUrl:"https://xahtefavkxuzxyalzuif.supabase.co",supabaseKey:"sb_publishable_9Z1SO2XGFvSQ2emDpkbJwg_yimfzspm",allowedDomain:"up.edu.ph",version:"0.5.6"};
