@@ -1,4 +1,4 @@
-# KlasMate (beta)
+# KlasMate
 
 Class portal for UP Manila — grades, announcements, decks and assignments.
 
