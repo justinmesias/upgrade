@@ -1,2 +1,2864 @@
-/*! KlasMate (c) 2026 John Justin C. Mesias. All rights reserved. Unauthorized copying prohibited. */
-!function(){"use strict";const e="1.2.1",t=window.UPGRADE_CONFIG,s=window.supabase.createClient(t.supabaseUrl,t.supabaseKey,{auth:{flowType:"pkce",persistSession:!0,autoRefreshToken:!0,detectSessionInUrl:!0}}),a=document.getElementById("app"),n=document.getElementById("topbar"),i=document.getElementById("topbar-right"),o={session:null,profile:null,authError:null,access:null},l=e=>String(e??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e])),r=e=>{a.innerHTML=e,function(){const e=document.getElementById("splash");e&&!e.classList.contains("gone")&&(e.classList.add("gone"),setTimeout(()=>e.remove(),300))}(),o.profile&&o.profile.is_teacher&&(Ve?Ze():Je||(Je=!0,setTimeout(()=>async function(){if(Ve||!o.profile||!o.profile.is_teacher||!navigator.onLine)return Ve;const e=[];let t,s=!1;try{t=await Promise.all(Xe.map(([,e])=>e()))}catch(e){return null}for(let a=0;a<Xe.length;a++){const{error:n}=t[a];if(!n)continue;const i=(n.message||"")+" "+(n.code||"");if(u(i))return null;/schema cache/i.test(i)&&(s=!0),/does not exist|could not find|schema cache|42P01|42703|42883|PGRST20[2-5]/i.test(i)&&e.push(Xe[a][0])}return Ve={missing:e,stale:s},Ve}().then(e=>{e||(Je=!1),Ze()}),2500)))};function d(e,t=2800){const s=document.getElementById("toast");s.textContent=e,s.hidden=!1,clearTimeout(d._t),d._t=setTimeout(()=>{s.hidden=!0},t)}const c="You're offline or the connection dropped. Check your internet, then try again.",u=e=>/failed to fetch|networkerror|load failed|network request failed|fetch failed|err_internet|timed? ?out/i.test(e);function m(e){const t=(e&&(e.message||e.error_description||e))+"";return!navigator.onLine||u(t)?c:/only @up\.edu\.ph|Database error saving new user/i.test(t)?"KlasMate only accepts UP accounts. Please sign in with your @up.edu.ph email.":/join code is not valid/i.test(t)?"That join code is not valid, or joining is closed for that class.":/JWT|session/i.test(t)?"Your session expired. Please sign in again.":t.replace(/^.*?:\s*/,"")||"Something went wrong. Please try again."}function p(e){const t=m(e)===c;return`<div class="alert ${t?"info":"bad"} errbox"><div>${t?"📡 ":""}${l(m(e))}</div>\n      <button class="btn small" data-retry>Try again</button></div>`}function g(e){let t=document.getElementById("offline-bar");e&&!t?(t=document.createElement("div"),t.id="offline-bar",t.className="offline-bar",t.setAttribute("role","status"),t.innerHTML="📡 You're offline. KlasMate needs the internet to load classes and save work.",document.body.prepend(t)):!e&&t&&t.remove()}function h(e,t,s){e&&(t?(e.dataset.label=e.innerHTML,e.disabled=!0,e.innerHTML=s||"Please wait…"):(e.disabled=!1,e.dataset.label&&(e.innerHTML=e.dataset.label)))}document.addEventListener("click",e=>{e.target.closest("[data-retry]")&&Qe()}),window.addEventListener("offline",()=>g(!0)),window.addEventListener("online",()=>{g(!1),d("Back online"),Qe()}),navigator.onLine||g(!0);const f=e=>(e||"?").split(/\s+/).map(e=>e[0]).slice(0,2).join("").toUpperCase();function v(e){return e&&e.photo_url?`<img class="avatar" src="${l(e.photo_url)}" alt="" referrerpolicy="no-referrer">`:`<span class="avatar" style="display:inline-grid;place-items:center;color:#fff;font-weight:700">${l(f(e&&e.full_name))}</span>`}function y(){o.profile?(n.hidden=!1,i.innerHTML=`\n      ${o.profile.is_teacher?'<span class="pill" style="background:#ffffff26;color:#fff">Teacher</span>':""}\n      <button class="avatar-btn" id="me-btn" aria-label="Account menu">${v(o.profile)}${S()?`<span class="badge-dot">${S()}</span>`:""}</button>`,document.getElementById("me-btn").onclick=b):n.hidden=!0}function b(){const t=document.getElementById("me-menu");if(t)return void t.remove();const s=document.createElement("div");s.className="menu",s.id="me-menu",s.innerHTML=`\n      <div class="who"><strong>${l(o.profile.full_name||"")}</strong><br><span class="muted small">${l(o.profile.email)}</span></div>\n      <a href="#/">My classes</a>\n      ${E()?`<a href="#/admin">Teachers and storage${S()?` <span class="pill bad">${S()} waiting</span>`:""}</a>`:""}\n      <a href="#/settings">Settings${o.profile.is_teacher?", storage and backup":""}</a>\n      <a href="#/help/${o.profile.is_teacher?"teacher":"student"}">Help</a>\n      <button id="install-btn" ${et?"":"hidden"}>Install KlasMate on this device</button>\n      <button id="signout-btn">Sign out</button>\n      <div class="muted tiny" style="padding:6px 10px">Version ${l(e)}</div>`,document.body.appendChild(s),document.getElementById("signout-btn").onclick=$;const a=document.getElementById("install-btn");a&&(a.onclick=async()=>{s.remove(),et.prompt(),et=null}),setTimeout(()=>document.addEventListener("click",function e(t){s.contains(t.target)||null!==t.target.closest("#me-btn")||(s.remove(),document.removeEventListener("click",e))}),0)}async function w(){if(!navigator.onLine)return d(c);const e=document.getElementById("google-btn");h(e,!0,"Opening Google…");const{error:a}=await s.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{hd:t.allowedDomain,prompt:"select_account"}}});a&&(h(e,!1),d(m(a)))}async function $(){Ve=null,Je=!1;try{localStorage.removeItem(_)}catch(e){}await s.auth.signOut(),o.session=null,o.profile=null,o.access=null,document.getElementById("me-menu")?.remove(),location.hash="#/",Qe()}!function(){const e=new URLSearchParams(location.search),t=new URLSearchParams(location.hash.replace(/^#\/?/,"").split("?").pop()),s=e.get("error_description")||t.get("error_description");s&&(o.authError=m(decodeURIComponent(s.replace(/\+/g," "))),history.replaceState(null,"",location.pathname))}();const _="upgrade.profile";async function k(){const{data:e,error:t}=await s.from("profiles").select("*").eq("id",o.session.user.id).maybeSingle();if(t)throw t;o.profile=e;try{e?localStorage.setItem(_,JSON.stringify(e)):localStorage.removeItem(_)}catch(e){}}async function x(){const{data:e,error:t}=await s.rpc("km_my_access");return o.access=t||!e?{legacy:!0}:e,o.access}const E=()=>!(!o.access||!o.access.is_admin),S=()=>E()&&+o.access.pending||0;function I(){y();const e=/iphone|ipad|ipod/i.test(navigator.userAgent),t=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;r(`\n      <section class="landing">\n        <div class="hero">\n          <img class="logo" src="icons/icon-192.png?v=10" alt="">\n          <h1><span style="color:var(--maroon)">Klas</span>Mate</h1>\n          <p class="tag">Your UP class portal for grades, announcements, decks and assignments, all in one place.</p>\n          ${o.authError?`<div class="alert bad">${l(o.authError)}</div>`:""}\n          <button class="btn gbtn block big" id="google-btn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Sign in with your UP Google account</button>\n          <p class="muted small">Only <strong>@up.edu.ph</strong> accounts can sign in. <a href="privacy.html">Privacy</a></p>\n        </div>\n        <div class="features">\n          <div class="feat"><span>📣</span><div><strong>Announcements</strong><br><span class="muted small">Class news from your teacher, pinned and in one feed.</span></div></div>\n          <div class="feat"><span>📚</span><div><strong>Decks and materials</strong><br><span class="muted small">Slides and handouts, sorted by week or topic.</span></div></div>\n          <div class="feat"><span>📝</span><div><strong>Assignments</strong><br><span class="muted small">See what's due, turn in photos, PDFs or typed answers, and get feedback.</span></div></div>\n          <div class="feat"><span>📊</span><div><strong>My grades</strong><br><span class="muted small">Your released scores and class standing, transmuted to the UP scale.</span></div></div>\n        </div>\n        <div class="card privacy"><strong>🔒 Your grades are private.</strong>\n          <p class="small" style="margin:6px 0 0">Each student sees only their own scores and submissions. This is enforced by the database itself, in line with the Data Privacy Act of 2012.</p></div>\n        ${t?"":`<div class="card"><strong>📲 Put KlasMate on your phone</strong>\n          <p class="small" style="margin:6px 0 0">${e?"In <strong>Safari</strong>, tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>.":"In <strong>Chrome</strong> (or Brave), tap <strong>⋮</strong>, then <strong>Add to Home screen</strong> or <strong>Install app</strong>."} It opens like an app, without the browser bars.</p></div>`}\n        <p class="muted small center-text">Made for UP Manila classes by John Justin C. Mesias, DPSM.</p>\n      </section>`),document.getElementById("google-btn").onclick=w}async function q(){return Q=null,r('<div class="center muted">Loading your classes…</div>'),o.profile.is_teacher?async function(){const{data:e,error:t}=await s.from("classes").select("id, course, section, archived, created_at, terms(name)").order("created_at",{ascending:!1});if(t)return r(`${p(t)}`);const a=e.filter(e=>!e.archived),n=e.filter(e=>e.archived),i=l((o.profile.full_name||"").split(" ")[0]);r(`\n      <div class="row spread home-head">\n        <div><h1>Hi, ${i||"Teacher"}</h1><div class="muted small">Your classes</div></div>\n        <button class="btn primary" id="new-class">+ New class</button>\n      </div>\n      <div class="cgrid">\n        ${a.length?a.map(e=>`\n          <a class="ccard" href="#/class/${e.id}">\n            <div class="ccard-title">${l(e.course)} – ${l(e.section)}</div>\n            <div class="ccard-sub">${l(e.terms?e.terms.name:"No term set")}</div>\n          </a>`).join(""):'<div class="empty span2">No classes yet. Tap <strong>+ New class</strong> to make your first one.</div>'}\n      </div>\n      ${n.length?`<details style="margin-top:12px"><summary class="muted small">Archived classes (${n.length})</summary>\n        <div class="cgrid" style="margin-top:8px">${n.map(e=>`<a class="ccard" href="#/class/${e.id}/settings">\n          <div class="ccard-title">${l(e.course)} – ${l(e.section)}</div><div class="ccard-sub">${l(e.terms?e.terms.name:"")}</div></a>`).join("")}</div>\n      </details>`:""}\n      <dialog id="class-dlg">\n        <form method="dialog" id="class-form">\n          <h2 style="margin-top:0">New class</h2>\n          <div class="grid2">\n            <div class="field"><label for="f-course">Course</label><input id="f-course" type="text" value="Math 10" required></div>\n            <div class="field"><label for="f-section">Section</label><input id="f-section" type="text" placeholder="e.g. TFC1" required></div>\n          </div>\n          <div class="field"><label for="f-desc">Short description (optional)</label><input id="f-desc" type="text" placeholder="e.g. Mathematics in the Modern World"></div>\n          <div class="row" style="justify-content:flex-end">\n            <button class="btn" value="cancel" formnovalidate>Cancel</button>\n            <button class="btn primary" id="save-class" value="ok">Create class</button>\n          </div>\n        </form>\n      </dialog>`);const c=document.getElementById("class-dlg");document.getElementById("new-class").onclick=()=>c.showModal(),document.getElementById("class-form").addEventListener("submit",async e=>{if(e.submitter&&"cancel"===e.submitter.value)return;e.preventDefault();const t=document.getElementById("save-class");h(t,!0,"Creating…");const{data:a,error:n}=await s.from("classes").insert({course:document.getElementById("f-course").value.trim(),section:document.getElementById("f-section").value.trim(),description:document.getElementById("f-desc").value.trim()||null}).select("id").single();if(h(t,!1),n)return d(m(n));c.close(),d("Class created"),location.hash="#/class/"+a.id})}():B()}async function B(){const[{data:e,error:t},,a,n]=await Promise.all([s.from("roster").select("status, class_no, classes(id, course, section, description)").neq("status","dropped"),o.access?null:x().catch(()=>null),ce().catch(()=>""),qe().catch(()=>"")]);if(t)return r(`${p(t)}`);const i=e.filter(e=>"active"===e.status&&e.classes),c=e.filter(e=>"pending"===e.status&&e.classes),u=l((o.profile.full_name||"").split(" ")[0]);r(`\n      <h1>Hi, ${u||"there"}</h1>\n      <div class="muted small">Your classes</div>\n      <div class="cgrid">\n        ${i.length?i.map(e=>`\n          <a class="ccard" href="#/class/${e.classes.id}">\n            <div class="ccard-title">${l(e.classes.course)} – ${l(e.classes.section)}</div>\n            <div class="ccard-sub">${e.class_no?"Class no. "+l(e.class_no):l(e.classes.description||"")}</div>\n          </a>`).join(""):'<div class="empty span2">You\'re not in any class yet.<br>If your teacher uploaded the class list, it will appear here automatically. Otherwise, use a join code below.</div>'}\n        ${c.map(e=>`\n          <div class="ccard pending">\n            <div class="ccard-title">${l(e.classes.course)} – ${l(e.classes.section)}</div>\n            <div class="ccard-sub"><span class="pill warn">Pending</span> Waiting for approval</div></div>`).join("")}\n      </div>\n      ${n}\n      ${a}\n      <h2>Join a class</h2>\n      <form class="card row" id="join-form">\n        <input id="join-code" type="text" placeholder="Join code, e.g. 7F3K2A" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:160px" required>\n        <button class="btn primary" id="join-btn">Request to join</button>\n      </form>\n      ${function(){const e=o.access;return!e||e.legacy||e.is_teacher?"":"pending"===e.request?'<div class="card small muted" style="margin-top:16px">Your request to teach on KlasMate is waiting for approval. You\'ll see <strong>+ New class</strong> here once it\'s approved.</div>':"declined"===e.request||"removed"===e.request?'<div class="card small" style="margin-top:16px">Your teacher access isn\'t active. For questions, message the KlasMate admin.\n      <div style="margin-top:8px"><button class="btn small" id="teach-req">Ask again</button></div></div>':'<details class="card teach-req" style="margin-top:16px"><summary class="small">Teaching a class? <strong>Request access to teach</strong></summary>\n      <p class="small" style="margin:8px 0">Faculty can use KlasMate for their own classes. Send a request; you can create classes once it\'s approved.</p>\n      <button class="btn small primary" id="teach-req">Request access to teach</button></details>'}()}`),function(){const e=document.getElementById("teach-req");e&&(e.onclick=async()=>{h(e,!0,"Sending…");const{error:t}=await s.rpc("km_request_teacher");if(t)return h(e,!1),d(m(t));d("Request sent. You can create classes once it is approved."),await x(),q()})}(),document.getElementById("join-form").addEventListener("submit",async e=>{e.preventDefault();const t=document.getElementById("join-btn");h(t,!0,"Sending…");const{data:a,error:n}=await s.rpc("request_join",{p_code:document.getElementById("join-code").value});if(h(t,!1),n)return d(m(n));d("Request sent to "+a+". Wait for your teacher to approve."),B()})}async function T(e,t){r('<div class="center muted">Loading class…</div>');const{data:n,error:i}=await s.from("classes").select("*").eq("id",e).maybeSingle();if(i)return r(`${p(i)}`);if(!n)return r('<div class="empty">This class isn\'t available to you.<br><a href="#/">Back to my classes</a></div>');const u=o.profile.is_teacher,g=u?[["stream","Stream"],["materials","Materials"],["work","Assignments"],["grades","Gradebook"],["people","People"],["settings","Settings"]]:[["stream","Stream"],["materials","Materials"],["work","Assignments"],["grades","My grades"]],[f,v]=String(t||"stream").split("/");t=f,r(`\n      <a href="#/" class="small">← My classes</a>\n      <h1>${l(n.course)} – ${l(n.section)}</h1>\n      ${n.description?`<div class="muted">${l(n.description)}</div>`:""}\n      <nav class="tabs">${g.map(([e,s])=>`<a class="tab ${e===t?"active":""}" href="#/class/${n.id}/${e}">${s}</a>`).join("")}</nav>\n      <div id="tab-body"></div>`),document.querySelector(".tab.active")?.scrollIntoView({inline:"center",block:"nearest"});const y=document.getElementById("tab-body");return u&&"settings"===t?async function(e,t){const{data:a}=await s.from("terms").select("id, name").eq("owner_id",o.profile.id).order("created_at",{ascending:!1});if(!t.isConnected)return;t.innerHTML=`\n      <form class="card" id="cls-form">\n        <div class="card-title" style="margin-bottom:10px">Class details</div>\n        <div class="grid2">\n          <div class="field"><label for="e-course">Course</label><input id="e-course" type="text" value="${l(e.course)}" required></div>\n          <div class="field"><label for="e-section">Section</label><input id="e-section" type="text" value="${l(e.section)}" required></div>\n        </div>\n        <div class="field"><label for="e-desc">Short description</label><input id="e-desc" type="text" value="${l(e.description||"")}"></div>\n        <div class="field"><label for="e-term">School term</label>\n          <select id="e-term"><option value="">— None —</option>\n            ${(Array.isArray(a)?a:[]).map(t=>`<option value="${t.id}" ${t.id===e.term_id?"selected":""}>${l(t.name)}</option>`).join("")}\n            <option value="__new">+ Add a new term…</option></select></div>\n        <div class="row" style="justify-content:flex-end"><button class="btn primary" id="e-save">Save details</button></div>\n      </form>\n      <div class="card stack">\n        <div class="card-title">Join code</div>\n        <div class="row spread"><span class="code" id="jc">${l(e.join_code)}</span>\n          <button class="btn small" id="jc-new">Make a new code</button></div>\n        <label class="row" style="margin:0;font-weight:500"><input type="checkbox" id="join-open" ${e.join_open?"checked":""}> Accept join requests</label>\n        <div class="muted small">Students type this code on their home screen. You approve each request under People. Turn this off once your class list is complete.</div>\n      </div>\n      <div class="card stack">\n        <div class="card-title">Archive</div>\n        <div class="muted small">Archived classes are hidden from your list and closed to join requests. Students keep read access. You can unarchive any time.</div>\n        <div><button class="btn small" id="arch">${e.archived?"Unarchive this class":"Archive this class"}</button></div>\n      </div>`;const n=document.getElementById("e-term");n.onchange=async()=>{if("__new"!==n.value)return;const t=prompt('Name of the term, e.g. "2nd Sem AY 2026–2027"');if(!t||!t.trim())return void(n.value=e.term_id||"");const{data:a,error:i}=await s.from("terms").insert({name:t.trim()}).select("id, name").single();if(i)return n.value=e.term_id||"",d(m(i));const o=new Option(a.name,a.id,!0,!0);n.insertBefore(o,n.options[1])},document.getElementById("cls-form").addEventListener("submit",async t=>{t.preventDefault();const a=document.getElementById("e-save");h(a,!0,"Saving…");const i={course:document.getElementById("e-course").value.trim(),section:document.getElementById("e-section").value.trim(),description:document.getElementById("e-desc").value.trim()||null,term_id:n.value&&"__new"!==n.value?n.value:null},{error:o}=await s.from("classes").update(i).eq("id",e.id);if(h(a,!1),o)return d(m(o));d("Saved"),T(e.id,"settings")}),document.getElementById("join-open").onchange=async t=>{const{error:a}=await s.from("classes").update({join_open:t.target.checked}).eq("id",e.id);if(a)return t.target.checked=!t.target.checked,d(m(a));d(t.target.checked?"Join requests are open":"Join requests are closed")},document.getElementById("jc-new").onclick=async()=>{if(!confirm("Make a new join code? The old code will stop working."))return;const t=function(){const e="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",t=crypto.getRandomValues(new Uint8Array(6));return Array.from(t,t=>e[t%32]).join("")}(),{error:a}=await s.from("classes").update({join_code:t}).eq("id",e.id);if(a)return d(m(a));document.getElementById("jc").textContent=t,d("New join code ready")},document.getElementById("arch").onclick=async()=>{const t=e.archived?{archived:!1}:{archived:!0,join_open:!1},{error:a}=await s.from("classes").update(t).eq("id",e.id);if(a)return d(m(a));d(e.archived?"Class unarchived":"Class archived"),location.hash=e.archived?"#/class/"+e.id+"/settings":"#/"}}(n,y):u&&"people"===t?L(n,y):"stream"===t?oe(n,y):"materials"===t?re(n,y):"work"===t?v?async function(e,t,a){a.innerHTML='<div class="muted loading">Loading…</div>';const{data:n,error:i}=await s.from("assignments").select("*").eq("id",t).maybeSingle();if(!a.isConnected)return;if(i&&m(i)===c)return void(a.innerHTML=p(i));if(i||!n)return void(a.innerHTML=`<div class="empty">This assignment isn't available.<br><a href="#/class/${e.id}/work">Back to assignments</a></div>`);const r=`\n      <a class="small" href="#/class/${e.id}/work">← All assignments</a>\n      <div class="card" style="margin-top:8px">\n        <div class="card-title" style="font-size:1.2rem">${l(n.title)}</div>\n        <div class="muted small">Due ${l(ue(n.due_at))} · ${ge(n.points)} points · ${l(ve(n))}${n.close_at?" · Closes "+l(ue(n.close_at)):""}${n.published?"":" · <strong>Draft (hidden)</strong>"}</div>\n        ${n.instructions?`<div class="ann-body">${R(n.instructions)}</div>`:""}\n        ${(n.links||[]).length||(n.files||[]).length?`<div class="chips">${J(n.links)}${V(n.files)}</div>`:""}\n        ${o.profile.is_teacher?'<div class="row" style="justify-content:flex-end;margin-top:10px">\n          <button class="btn small ghost" id="asg-edit">Edit</button><button class="btn small ghost" id="asg-del" style="color:var(--bad)">Delete</button></div>':""}\n      </div>`;return o.profile.is_teacher?Se(e,n,a,r):async function(e,t,a,n){const{data:i}=await s.from("roster").select("id").eq("class_id",e.id).eq("user_id",o.profile.id).eq("status","active").maybeSingle(),{data:r}=await s.from("submissions").select("*").eq("assignment_id",t.id).maybeSingle();if(!a.isConnected)return;const c=he(t,r),u=Date.now(),p=t.close_at&&u>new Date(t.close_at)||"none"===t.late_policy&&t.due_at&&u>new Date(t.due_at),g=r&&r.returned_at,f=i&&!g&&!p;let v=r?[...r.files||[]]:[];const y=[];a.innerHTML=n+`\n      <div class="card">\n        <div class="row spread"><div class="card-title">Your work</div>${fe(c)}</div>\n        ${g?`<div class="grade-box"><div class="big">${null!==r.score&&void 0!==r.score?`${ge(r.score)}<span class="muted">/${ge(t.points)}</span>`:"Returned"}</div>\n          ${r.feedback?`<div><div class="small muted">Feedback</div>${R(r.feedback)}</div>`:""}</div>`:""}\n        ${r&&r.submitted_at?`<div class="muted small" style="margin:6px 0">Turned in ${l(ue(r.submitted_at))}</div>`:""}\n        ${t.accept_text?`<div class="field" style="margin-top:10px"><label for="w-text">Your answer</label>\n          <textarea id="w-text" rows="6" ${f?"":"readonly"} placeholder="Type your answer here">${l(r&&r.text_answer||"")}</textarea></div>`:""}\n        ${t.accept_files?`<div class="field"><label>Your files <span class="muted small">(${t.allowed_types.map(e=>"pdf"===e?"PDF":"photos").join(" or ")}, up to ${t.max_files})</span></label>\n          <div id="w-files" class="chips"></div>\n          ${f?`<input type="file" id="w-file" accept="${be(t)}" multiple hidden>\n          <button type="button" class="btn small" id="w-add">+ Add a file or photo</button>`:""}</div>`:""}\n        ${f?`<div class="row" style="justify-content:flex-end"><button class="btn primary" id="w-turnin">${r&&r.submitted_at?"Turn in again":"Turn in"}</button></div>\n          <p class="muted small">You can change your work and turn it in again until your teacher returns it${t.due_at?" or the deadline passes":""}.${"allow"!==t.late_policy&&t.due_at?" "+l(ve(t))+".":""}</p>`:i?g?"":'<p class="small"><strong>This assignment is closed.</strong></p>':'<p class="small">You are not on this class list.</p>'}\n      </div>`,Z(a);const b=()=>{const e=document.getElementById("w-files");e&&(e.innerHTML=v.length?v.map((e,t)=>`<span class="chip"><button type="button" class="linklike" data-open="${t}">${/\.pdf$/i.test(e.name)?"📄":"🖼️"} ${l(e.name)}</button>\n        ${e.size?`<span class="muted">${Y(e.size)}</span>`:""}${f?`<button type="button" class="x" data-rm="${t}" aria-label="Remove">×</button>`:""}</span>`).join(""):'<span class="muted small">No files yet.</span>',e.querySelectorAll("[data-open]").forEach(e=>e.onclick=()=>{const t=v[+e.dataset.open];t.path&&X("submissions",t.path)}),e.querySelectorAll("[data-rm]").forEach(e=>e.onclick=()=>{const t=v.splice(+e.dataset.rm,1)[0];t.path&&y.push(t.path),b()}))};if(b(),!f)return;const w=document.getElementById("w-file");w&&(document.getElementById("w-add").onclick=()=>w.click(),w.onchange=async()=>{for(const e of w.files){if(!we(t,e)){d(`${e.name}: this file type isn't allowed here.`);continue}if(v.length>=t.max_files){d(`You can attach up to ${t.max_files} files.`);break}const s=await ye(e);s.size>10485760?d(`${s.name} is larger than 10 MB. Try a smaller file or a photo.`):v.push({name:s.name,size:s.size,file:s})}w.value="",b()}),document.getElementById("w-turnin").onclick=async a=>{const n=t.accept_text?document.getElementById("w-text").value.trim():null;if(!v.length&&!n)return d(t.accept_files&&t.accept_text?"Add a file or type an answer first.":t.accept_files?"Add at least one file first.":"Type your answer first.");const o=a.target;h(o,!0,v.some(e=>e.file)?"Uploading…":"Turning in…");try{const a=[];for(const n of v){if(!n.file){a.push(n);continue}const o=`${e.id}/${t.id}/${i.id}/${crypto.randomUUID()}-${G(n.name)}`,{error:l}=await s.storage.from("submissions").upload(o,n.file,{contentType:n.file.type||"application/octet-stream"});if(l)throw l;a.push({path:o,name:n.name,size:n.size})}const o={text_answer:n,files:a},l=r?await s.from("submissions").update(o).eq("id",r.id):await s.from("submissions").insert({...o,assignment_id:t.id,roster_id:i.id,class_id:e.id});if(l.error)throw l.error;y.length&&await s.storage.from("submissions").remove(y),d("Turned in. Your teacher can see it now."),T(e.id,"work/"+t.id)}catch(e){h(o,!1),d(m(e))}}}(e,n,a,r)}(n,v,y):xe(n,y):(a.classList.toggle("wide",u&&"grades"===t),"grades"===t?u?Ce(n,y):async function(e,t){t.innerHTML='<div class="muted loading">Loading your grades…</div>';const[a,n,i,o]=await Promise.all([s.from("grade_categories").select("*").eq("class_id",e.id).order("sort_order").order("created_at"),s.from("grade_items").select("*").eq("class_id",e.id).order("sort_order").order("created_at"),s.from("scores").select("item_id, points, excused").eq("class_id",e.id),s.rpc("my_running_grade",{p_class:e.id})]);if(!t.isConnected)return;const r=Object.fromEntries((i.data||[]).map(e=>[e.item_id,e])),c=(o.data||[])[0],u=a.data||[],m=n.data||[];t.innerHTML=`\n      ${c&&c.released?`<div class="grade-box"><div class="big">${l(c.override||c.up_grade||"—")}</div>\n        <div><div class="small muted">${c.override?"Final grade":"Class standing"}</div><strong>${null!==c.percent?ge(c.percent)+"%":"—"}</strong>\n        ${Ue(u,c.breakdown)||'<div class="muted small">Based on the scores released to you so far.</div>'}\n        ${+c.bonus?`<div class="small">Includes <strong>+${ge(c.bonus)}%</strong> extra credit.</div>`:""}</div></div>`:'<div class="card small muted">Your teacher hasn\'t released class standings yet. Your released scores are below.</div>'}\n      ${c&&c.released&&!c.override?'<div id="whatif"></div>':""}\n      ${u.length?u.map(e=>{const t=m.filter(t=>t.category_id===e.id),s=c&&c.breakdown?c.breakdown.find(t=>t.category===e.name):null;return`<div class="card"><div class="row spread"><div class="card-title">${l(e.name)}</div>\n          <span class="muted small">${ge(e.weight)}% of grade${+e.drop_lowest>0?` · lowest ${1===+e.drop_lowest?"score":e.drop_lowest+" scores"} dropped`:""}${s?` · you: <strong>${ge(s.percent)}%</strong>`:""}</span></div>\n          ${t.length?`<table class="tbl" style="margin-top:8px"><tbody>${t.map(e=>{const t=r[e.id];return`<tr><td>${l(e.title)} ${je(e)}</td><td style="text-align:right">${t?t.excused?'<span class="pill">Excused</span>':"overall"===e.bonus?`<strong>+${ge(t.points)}%</strong>`:e.bonus?`<strong>+${ge(t.points)}</strong>`:`<strong>${ge(t.points)}</strong><span class="muted">/${ge(e.max_points)}</span>`:'<span class="muted">—</span>'}</td></tr>`}).join("")}</tbody></table>`:'<div class="muted small" style="margin-top:6px">No released scores yet.</div>'}</div>`}).join(""):'<div class="empty">No grades yet.</div>'}\n      <p class="muted small">Only you and your teacher can see these scores.</p>`;const p=document.getElementById("whatif");p&&function(e,t,s,a,n){const i=t.transmutation||[],o=t.missing_policy,r=s.filter(e=>+e.weight>0);if(!r.length)return void(e.innerHTML="");const c=[],u={};let m=0;r.forEach(e=>{const t=a.filter(t=>t.category_id===e.id&&!t.bonus&&+t.max_points>0);t.filter(e=>!n[e.id]||!n[e.id].excused&&(null===n[e.id].points||void 0===n[e.id].points)).forEach(t=>c.push({key:"i"+t.id,id:t.id,kind:"item",label:t.title,sub:e.name,max:+t.max_points})),t.length||c.push({key:"c"+e.id,id:e.id,kind:"cat",label:e.name,sub:"no items yet · type your expected %",max:100})});const p=[];e.innerHTML=`<details class="card whatif"><summary><strong>What if…?</strong> <span class="muted small">Try possible scores</span></summary>\n      <p class="muted small" style="margin:8px 0">Type a possible score to see what your class standing would be. Nothing here is saved or sent to your teacher, and it isn't your official grade.</p>\n      <div class="wf-rows"></div>\n      <div class="wf-add"><button type="button" class="btn small ghost" id="wf-add-btn">+ Add a future score</button>\n        <div class="wf-addform" hidden><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">\n          <select id="wf-add-cat">${r.map(e=>`<option value="${e.id}">${l(e.name)}</option>`).join("")}</select>\n          <span class="small">out of</span><input type="number" inputmode="decimal" min="1" step="any" id="wf-add-max" value="100" style="width:78px">\n          <button type="button" class="btn small primary" id="wf-add-ok">Add</button></div>\n          <div class="muted small">For an item your teacher hasn't posted yet, like another long exam.</div></div></div>\n      <div class="wf-result" id="wf-result"></div>\n      <div class="wf-need"><div class="row" style="gap:8px;flex-wrap:wrap"><strong class="small">What do I need on</strong>\n        <select id="wf-solve"></select><strong class="small">?</strong></div><div id="wf-table"></div></div>\n    </details>`;const g=e.querySelector(".wf-rows"),h=e.querySelector("#wf-solve"),f=e.querySelector(".wf-need"),v=()=>{const e=h.value;g.innerHTML=c.length?c.map(e=>`<label class="wf-row"><span><strong>${l(e.label)}</strong><br><span class="muted small">${l(e.sub)}</span></span>\n        <span class="wf-in"><input type="number" inputmode="decimal" min="0" max="${e.max}" step="any" data-k="${e.key}" placeholder="?" value="${void 0!==u[e.key]?l(u[e.key]):""}"><span class="muted">${"cat"===e.kind?"%":"/ "+ge(e.max)}</span>\n        ${e.extra?`<button type="button" class="x" data-rm="${e.key}" aria-label="Remove">×</button>`:""}</span></label>`).join(""):'<div class="muted small" style="padding:6px 0">Everything released so far has a score. Tap <strong>+ Add a future score</strong> to try an upcoming item.</div>',h.innerHTML=c.map(t=>`<option value="${t.key}" ${t.key===e?"selected":""}>${l(t.label)}</option>`).join(""),f.hidden=!c.length,g.querySelectorAll("input[data-k]").forEach(e=>e.addEventListener("input",()=>{u[e.dataset.k]=e.value,$()})),g.querySelectorAll("[data-rm]").forEach(e=>e.onclick=t=>{t.preventDefault();const s=e.dataset.rm,a=c.find(e=>e.key===s);c.splice(c.indexOf(a),1),p.splice(p.findIndex(e=>e.id===a.id),1),delete u[s],v(),$()})},y=e=>{const t={},s={};return c.forEach(a=>{if(a.key===e)return;const n=String(void 0===u[a.key]?"":u[a.key]).trim();if(""===n)return;const i=Math.max(0,Math.min(a.max,+n));isNaN(i)||("item"===a.kind?t[a.id]=i:s[a.id]=i)}),{hypo:t,catPct:s}},b=(e,t)=>Oe(s,(e=>a.concat(p.filter(t=>void 0!==e[t.id])))(e),n,o,i,e,t),w=Oe(s,a,n,o,i,{},{}),$=()=>{const{hypo:t,catPct:s}=y(null),a=Object.keys(t).length+Object.keys(s).length,n=b(t,s);e.querySelector("#wf-result").innerHTML=a?`<div class="grade-box wf-box"><div class="big">${l(n.grade||"—")}</div><div><div class="small muted">Possible class standing</div>\n          <strong>${null!==n.pct?ge(n.pct)+"%":"—"}</strong><div class="muted small">Now: ${null!==w.pct?ge(w.pct)+"% → "+l(w.grade):"—"}</div></div></div>`:c.length?'<div class="muted small">Type a score above to see your possible standing.</div>':"",_()},_=()=>{const t=c.find(e=>e.key===h.value);if(!t)return void(e.querySelector("#wf-table").innerHTML="");const{hypo:s,catPct:a}=y(t.key),n=e=>{const n={...s},i={...a};return"item"===t.kind?n[t.id]=e:i[t.id]=e,b(n,i)},o=[...new Set(i.map(e=>e.grade))].filter(e=>+e<=3).sort((e,t)=>+e-+t),r=n(0),d=n(t.max),u=o.map(e=>{const s=t=>null!==t.grade&&+t.grade<=+e;if(s(r))return`<tr><td><strong>${l(e)}</strong> or better</td><td class="muted">already safe, even with 0</td></tr>`;if(!s(d))return`<tr><td><strong>${l(e)}</strong> or better</td><td class="muted">not reachable with this alone</td></tr>`;let a=0,i=t.max;for(let e=0;e<40;e++){const e=(a+i)/2;s(n(e))?i=e:a=e}let o=Math.ceil(100*i-1e-6)/100;for(;o<t.max&&!s(n(o));)o=Math.round(100*(o+.01))/100;return`<tr><td><strong>${l(e)}</strong> or better</td><td>at least <strong>${ge(o)}</strong>${"cat"===t.kind?"%":" / "+ge(t.max)}</td></tr>`}),m=Object.keys(s).length+Object.keys(a).length;e.querySelector("#wf-table").innerHTML=`<table class="tbl" style="margin-top:6px"><tbody>${u.join("")}</tbody></table>\n        <div class="muted small">${m?"Uses the other scores you typed above.":"Assumes nothing else changes."} Based on your teacher's grading setup and the scores released so far.</div>`},k=e.querySelector("#wf-add-btn"),x=e.querySelector(".wf-addform");k.onclick=()=>{x.hidden=!x.hidden},e.querySelector("#wf-add-ok").onclick=()=>{const t=r.find(t=>t.id===e.querySelector("#wf-add-cat").value),s=+e.querySelector("#wf-add-max").value;if(!(t&&s>0))return d("Enter how many points it is out of.");m+=1;const a="future-"+m,n=p.filter(e=>e.category_id===t.id).length+1;p.push({id:a,category_id:t.id,title:"Future item",max_points:s,bonus:null}),c.push({key:"x"+a,id:a,kind:"item",label:`Upcoming ${t.name.replace(/s$/,"")}${n>1?" "+n:""}`,sub:t.name+" · not posted yet",max:s,extra:!0}),x.hidden=!0,v(),h.value="x"+a,$();const i=e.querySelector(`[data-k="x${a}"]`);i&&i.focus()},h.onchange=_,v(),$()}(p,e,u,m,r)}(n,y):void(y.innerHTML='<div class="empty">Page not found.</div>'))}const A=new RegExp("@"+t.allowedDomain.replace(/\./g,"\\.")+"$","i"),M=e=>[e.surname,e.first_name].filter(Boolean).join(", ")||e.email;async function L(e,t){t.innerHTML='<div class="muted loading">Loading class list…</div>';const{data:a,error:n}=await s.from("roster").select("id, class_no, student_no, surname, first_name, email, user_id, status").eq("class_id",e.id).order("class_no",{ascending:!0,nullsFirst:!1}).order("surname",{ascending:!0});if(!t.isConnected)return;if(n)return void(t.innerHTML=`${p(n)}`);const i=a.filter(e=>"pending"===e.status),o=a.filter(e=>"active"===e.status),r=a.filter(e=>"dropped"===e.status),c=o.filter(e=>e.user_id).length;t.innerHTML=`\n      ${i.length?`\n        <div class="card" style="border-color:#f0c98a">\n          <div class="card-title">Join requests (${i.length})</div>\n          ${i.map(e=>`\n            <div class="row spread line" data-id="${e.id}">\n              <div><strong>${l(M(e))}</strong><div class="muted small">${l(e.email)}</div></div>\n              <div class="row">\n                <button class="btn small primary" data-act="approve">Approve</button>\n                <button class="btn small" data-act="decline">Decline</button>\n              </div>\n            </div>`).join("")}\n        </div>`:""}\n      <div class="row spread" style="margin-bottom:10px">\n        <div><strong>${o.length}</strong> student${1===o.length?"":"s"}\n          <span class="muted small">· ${c} signed in so far</span></div>\n        <div class="row">\n          <button class="btn small primary" id="upload-btn">Upload class list</button>\n          <button class="btn small" id="add-btn">+ Add one</button>\n          ${a.length?'<button class="btn small" id="export-btn">Download</button>':""}\n        </div>\n      </div>\n      <input type="file" id="list-file" accept=".pdf,.csv,.xlsx,.xls,.txt,application/pdf,text/csv" hidden>\n      <div id="import-area"></div>\n      ${o.length?`\n        <div class="table-wrap"><table class="tbl">\n          <thead><tr><th>No.</th><th>Name</th><th class="hide-sm">UP email</th><th>Status</th><th></th></tr></thead>\n          <tbody>${o.map(e=>C(e)).join("")}</tbody>\n        </table></div>`:'<div class="empty">No students yet.<br>Upload your class list (the ISKOLAR PDF, or CSV/Excel), add students one by one, or share the join code from Settings.</div>'}\n      ${r.length?`\n        <details style="margin-top:16px"><summary class="muted">Dropped (${r.length})</summary>\n          <div class="table-wrap"><table class="tbl"><tbody>${r.map(e=>C(e,!0)).join("")}</tbody></table></div>\n        </details>`:""}\n      <dialog id="stu-dlg"></dialog>`,t.querySelectorAll("[data-act]").forEach(n=>n.onclick=async()=>{const i=n.closest("[data-id]").dataset.id,o=a.find(e=>e.id===i),l=n.dataset.act;let r;if("approve"===l)r=await s.from("roster").update({status:"active"}).eq("id",i);else if("decline"===l){if(!confirm(`Decline ${M(o)}'s request?`))return;r=await s.from("roster").delete().eq("id",i)}else if("drop"===l){if(!confirm(`Drop ${M(o)}? They will lose access to this class. Their scores are kept and you can restore them later.`))return;r=await s.from("roster").update({status:"dropped"}).eq("id",i)}else if("restore"===l)r=await s.from("roster").update({status:"active"}).eq("id",i);else if("delete"===l){if(!confirm(`Permanently delete ${M(o)} from this class, including all their scores and submissions? This cannot be undone.`))return;r=await s.from("roster").delete().eq("id",i)}else if("edit"===l)return j(e,o,()=>L(e,t));if(r&&r.error)return d(m(r.error));d({approve:"Approved",decline:"Request declined",drop:"Student dropped",restore:"Student restored",delete:"Student deleted"}[l]),L(e,t)}),document.getElementById("add-btn").onclick=()=>j(e,null,()=>L(e,t));const u=document.getElementById("list-file");document.getElementById("upload-btn").onclick=()=>u.click(),u.onchange=()=>{u.files[0]&&async function(e,t,a,n){const i=document.getElementById("import-area");i.innerHTML='<div class="card muted">Reading '+l(t.name)+"…</div>";let o,r={};try{/\.pdf$/i.test(t.name)||"application/pdf"===t.type?({students:o,meta:r}=await async function(e){const t=await async function(){if(U)return U;try{U=await(import(F+"pdf.min.mjs"))}catch(e){throw new Error("Could not load the PDF reader. Check your internet connection and try again.")}return U.GlobalWorkerOptions.workerSrc=F+"pdf.worker.min.mjs",U}(),s=await t.getDocument({data:new Uint8Array(await e.arrayBuffer())}).promise,a={},n=[];for(let e=1;e<=s.numPages;e++){const t=(await(await s.getPage(e)).getTextContent()).items.map(e=>({s:e.str.trim(),x:e.transform[4],y:e.transform[5]})).filter(e=>e.s);for(const e of t){const t=e.s.match(/^([A-Z]{2,})\s*-\s*(\d+[A-Z]?)\s*-.*-\s*([A-Za-z0-9]+)\s*$/);t&&!a.course&&(a.course=t[1]+" "+t[2],a.section=t[3]),/semester|midyear|summer/i.test(e.s)&&/\d{4}/.test(e.s)&&!a.term&&(a.term=e.s.replace(/\s*-\s*/g,"–"))}const i=t.find(e=>/^count$/i.test(e.s))||t.find(e=>/^e-?mail/i.test(e.s)),o=i?t.filter(e=>e.y<i.y-2):t,l=o.filter(e=>e.s.includes("@"));if(!l.length)continue;const r=Math.min(...l.map(e=>e.x)),d=o.filter(e=>/^\d{1,3}$/.test(e.s)&&e.x<r-1).sort((e,t)=>t.y-e.y);if(!d.length)continue;const c=o.filter(e=>/^(bachelor|master|doctor|associate|certificate|diploma|juris|\(area)/i.test(e.s)),u=c.length?Math.min(...c.map(e=>e.x)):1/0,m=d.slice(1).map((e,t)=>d[t].y-e.y).sort((e,t)=>e-t),p=.6*(m.length?m[Math.floor(m.length/2)]:40),g=d.map(e=>({a:e,sn:"",email:[],name:[]}));for(const e of o){if(d.includes(e))continue;let t=null,s=1/0;for(const a of g){const n=Math.abs(a.a.y-e.y);n<s&&(s=n,t=a)}!t||s>p||(/^\d{6,12}$/.test(e.s)&&e.x<r?t.sn=e.s:e.s.includes("@")?t.email.push(e):e.x>r+4&&e.x<u-1&&t.name.push(e))}for(const e of g){const t=e.name.sort((e,t)=>t.y-e.y||e.x-t.x).map(e=>e.s).join(" ").replace(/\s+/g," ").trim(),[s,a]=t.includes(",")?t.split(/,(.*)/s).map(e=>e.trim()):[t,""];n.push({class_no:parseInt(e.a.s,10),student_no:e.sn||null,surname:s||"",first_name:a||"",email:e.email.map(e=>e.s).join("").toLowerCase()})}}if(!n.length)throw new Error('No students found in this PDF. Is it the ISKOLAR "Official Class Roster"? You can also download the list as Excel or CSV.');return{students:H(n),meta:a}}(t)):o=function(e){const t=e=>String(e??"").trim(),s=e.slice(0,6).findIndex(e=>e.some(e=>/mail/i.test(e))||e.some(e=>/surname|last\s*name/i.test(e)));let a,n={};if(s>=0){const i=e[s].map(e=>t(e).toLowerCase()),o=e=>i.findIndex(t=>e.test(t));n={no:o(/^(class\s*)?(no\.?|number|#)$|class\s*no|^cn$/),sur:o(/surname|last\s*name|family/),first:o(/first|given/),name:o(/^(full\s*)?name$|student\s*name/),email:o(/mail/),sn:o(/student\s*(no|num)|^id\s*(no|number)?$/)},a=e.slice(s+1)}else{a=e;const s=e.slice(0,10),i=Math.max(...s.map(e=>e.length)),o=e=>{for(let a=0;a<i;a++)if(s.filter(s=>e(t(s[a]))).length>=s.length/2)return a;return-1};n.email=o(e=>/@/.test(e)),n.no=o(e=>/^\d{1,3}$/.test(e));const l=[...Array(i).keys()].filter(e=>e!==n.email&&e!==n.no);n.sur=l[0]??-1,n.first=l[1]??-1,n.name=-1,n.sn=-1}return H(a.map(e=>{let s=n.sur>=0?t(e[n.sur]):"",a=n.first>=0?t(e[n.first]):"";if(!s&&n.name>=0){const i=t(e[n.name]);if(i.includes(","))[s,a]=i.split(/,(.*)/s).map(t);else{const e=i.split(/\s+/);s=e.pop()||"",a=e.join(" ")}}const i=n.email>=0?t(e[n.email]).toLowerCase():"",o=n.no>=0?t(e[n.no]):"";return{class_no:/^\d+$/.test(o)?parseInt(o,10):null,student_no:(n.sn>=0?t(e[n.sn]):"")||null,surname:s,first_name:a,email:i}}))}(await N(t))}catch(e){return void(i.innerHTML=`<div class="alert bad">${l(e.message)}</div>`)}if(!n.isConnected)return;const c=e=>String(e||"").replace(/[\s–-]+/g,"").toUpperCase(),u=r.section&&c(r.section)!==c(e.section),p=o.filter(e=>!e.problem),g=o.filter(e=>e.problem),f=new Set(a.map(e=>e.email)),v=p.filter(e=>f.has(e.email)).length;i.innerHTML=`\n      <div class="card">\n        <div class="card-title">Check before adding: ${l(t.name)}</div>\n        ${r.course?`<p class="small muted">From ISKOLAR: <strong>${l(r.course)} – ${l(r.section)}</strong>${r.term?" · "+l(r.term):""}</p>`:""}\n        ${u?`<div class="alert bad">This list is for section <strong>${l(r.section)}</strong>, but you're adding it to <strong>${l(e.section)}</strong>. Check that you picked the right class.</div>`:""}\n        <p class="small">${p.length} ready (${p.length-v} new, ${v} already in the class and will be updated)${g.length?` · <span style="color:var(--bad)">${g.length} will be skipped</span>`:""}.</p>\n        ${g.some(e=>"Not a UP email"===e.problem)?'<p class="small">Students listed with a non-UP email can\'t sign in to KlasMate. Ask them for their @up.edu.ph email, then add them with <strong>+ Add one</strong>.</p>':""}\n        <div class="table-wrap" style="max-height:340px;overflow:auto"><table class="tbl">\n          <thead><tr><th>No.</th><th>Surname</th><th>First name</th><th>UP email</th><th></th></tr></thead>\n          <tbody>${o.map(e=>`<tr${e.problem?' class="bad-row"':""}>\n            <td>${l(e.class_no??"")}</td><td>${l(e.surname)}</td><td>${l(e.first_name)}</td><td class="small">${l(e.email)}</td>\n            <td class="small">${e.problem?l(e.problem):f.has(e.email)?"Update":"New"}</td></tr>`).join("")}</tbody>\n        </table></div>\n        <p class="muted small">Works with the ISKOLAR class roster PDF, or a CSV/Excel file with columns for Class no., Surname, First name and UP email.</p>\n        <div class="row" style="justify-content:flex-end">\n          <button class="btn" id="imp-cancel">Cancel</button>\n          <button class="btn primary" id="imp-go" ${p.length?"":"disabled"}>Add ${p.length} student${1===p.length?"":"s"}</button>\n        </div>\n      </div>`,document.getElementById("imp-cancel").onclick=()=>{i.innerHTML=""},document.getElementById("imp-go").onclick=async t=>{h(t.target,!0,"Adding…");const{error:a}=await s.from("roster").upsert(p.map(t=>({class_id:e.id,class_no:t.class_no,student_no:t.student_no||null,surname:t.surname,first_name:t.first_name,email:t.email,status:"active"})),{onConflict:"class_id,email"});if(h(t.target,!1),a)return d(m(a));d(`${p.length} student${1===p.length?"":"s"} added or updated`),L(e,n)}}(e,u.files[0],a,t),u.value=""};const g=document.getElementById("export-btn");g&&(g.onclick=()=>O(`${e.course} ${e.section} class list.csv`,[["Class no.","Student no.","Surname","First name","UP email","Status","Signed in"]].concat(a.map(e=>[e.class_no??"",e.student_no??"",e.surname,e.first_name,e.email,e.status,e.user_id?"yes":"no"]))))}function C(e,t){return`<tr data-id="${e.id}">\n      <td>${l(e.class_no??"")}</td>\n      <td><strong>${l(e.surname)}</strong>${e.first_name?", "+l(e.first_name):""}<div class="muted small show-sm">${l(e.email)}</div></td>\n      <td class="hide-sm small">${l(e.email)}</td>\n      <td>${t?'<span class="pill">Dropped</span>':e.user_id?'<span class="pill ok">Signed in</span>':'<span class="pill">Not yet</span>'}</td>\n      <td class="actions">${t?'<button class="btn small ghost" data-act="restore">Restore</button><button class="btn small ghost" data-act="delete" style="color:var(--bad)">Delete</button>':'<button class="btn small ghost" data-act="edit">Edit</button><button class="btn small ghost" data-act="drop">Drop</button>'}</td>\n    </tr>`}function j(e,a,n){const i=document.getElementById("stu-dlg");i.innerHTML=`\n      <form method="dialog" id="stu-form">\n        <h2 style="margin-top:0">${a?"Edit student":"Add a student"}</h2>\n        <div class="grid2">\n          <div class="field"><label for="s-no">Class no.</label><input id="s-no" type="text" inputmode="numeric" value="${l(a?a.class_no??"":"")}"></div>\n          <div class="field"><label for="s-email">UP email</label><input id="s-email" type="email" value="${l(a?a.email:"")}" placeholder="name@up.edu.ph" required></div>\n          <div class="field"><label for="s-sur">Surname</label><input id="s-sur" type="text" value="${l(a?a.surname:"")}" required></div>\n          <div class="field"><label for="s-first">First name</label><input id="s-first" type="text" value="${l(a?a.first_name:"")}"></div>\n        </div>\n        <div class="row" style="justify-content:flex-end">\n          <button class="btn" value="cancel" formnovalidate>Cancel</button>\n          <button class="btn primary" id="s-save" value="ok">${a?"Save":"Add student"}</button>\n        </div>\n      </form>`,i.showModal(),document.getElementById("stu-form").addEventListener("submit",async o=>{if(o.submitter&&"cancel"===o.submitter.value)return;o.preventDefault();const l=document.getElementById("s-email").value.trim().toLowerCase();if(!A.test(l))return d("Please use the student's @"+t.allowedDomain+" email.");const r=document.getElementById("s-no").value.trim(),c={class_no:""===r?null:parseInt(r,10),surname:document.getElementById("s-sur").value.trim(),first_name:document.getElementById("s-first").value.trim(),email:l},u=document.getElementById("s-save");h(u,!0,"Saving…");const{error:p}=a?await s.from("roster").update(c).eq("id",a.id):await s.from("roster").insert({...c,class_id:e.id,status:"active"});if(h(u,!1),p)return d(/duplicate|unique/i.test(p.message)?"That email is already in this class.":m(p));i.close(),d(a?"Saved":"Student added"),n()})}let D=null;function P(){return window.XLSX?Promise.resolve():(D=D||new Promise((e,t)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",s.onload=e,s.onerror=()=>t(new Error("Could not load the Excel reader. Check your internet, or save the file as CSV.")),document.head.appendChild(s)}),D)}async function N(e){if(/\.(xlsx|xls)$/i.test(e.name)){await P();const t=window.XLSX.read(await e.arrayBuffer(),{type:"array"}),s=t.Sheets[t.SheetNames[0]];return window.XLSX.utils.sheet_to_json(s,{header:1,raw:!1,defval:""}).filter(e=>e.some(e=>""!==String(e).trim()))}return function(e){const t=(e=e.replace(/^﻿/,"")).split(/\r?\n/)[0]||"",s={",":(t.match(/,/g)||[]).length,"\t":(t.match(/\t/g)||[]).length,";":(t.match(/;/g)||[]).length},a=Object.keys(s).sort((e,t)=>s[t]-s[e])[0],n=[];let i=[],o="",l=!1;for(let t=0;t<e.length;t++){const s=e[t];l?'"'===s?'"'===e[t+1]?(o+='"',t++):l=!1:o+=s:'"'===s?l=!0:s===a?(i.push(o),o=""):"\n"===s||"\r"===s?("\r"===s&&"\n"===e[t+1]&&t++,i.push(o),n.push(i),i=[],o=""):o+=s}return(""!==o||i.length)&&(i.push(o),n.push(i)),n.filter(e=>e.some(e=>""!==String(e).trim()))}(await e.text())}function H(e){const t=new Set;return e.map(e=>{let s="";return e.email?A.test(e.email)?t.has(e.email)?s="Listed twice":e.surname||e.first_name||(s="No name"):s="Not a UP email":s="No email",t.add(e.email),{...e,problem:s}})}const F="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";let U=null;function O(e,t){const s=t.map(e=>e.map(e=>{const t=String(e??"");return/[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}).join(",")).join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+s],{type:"text/csv;charset=utf-8"})),a.download=e,document.body.appendChild(a),a.click(),a.remove(),setTimeout(()=>URL.revokeObjectURL(a.href),2e3)}function R(e){return l(e).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g,e=>`<a href="${e}" target="_blank" rel="noopener">${e}</a>`).replace(/\n/g,"<br>")}const z=e=>new Date(e).toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),Y=e=>e>1048576?(e/1048576).toFixed(1)+" MB":Math.max(1,Math.round(e/1024))+" KB",G=e=>e.normalize("NFKD").replace(/[^\w.\-]+/g,"_").replace(/_+/g,"_").slice(-80),K=e=>/^https?:\/\/\S+\.\S+/i.test(e);async function W(e){if(e.size>26214400)throw new Error(`${e.name} is larger than 25 MB. Please post it as a link (e.g. Google Drive) instead.`);const t=`${o.profile.id}/${crypto.randomUUID()}-${G(e.name)}`,{error:a}=await s.storage.from("materials").upload(t,e,{contentType:e.type||"application/octet-stream"});if(a)throw a;return{path:t,name:e.name,size:e.size}}async function X(e,t){const a=window.open("","_blank"),{data:n,error:i}=await s.storage.from(e).createSignedUrl(t,3600);if(i)return a&&a.close(),d(m(i));a?a.location=n.signedUrl:location.href=n.signedUrl}function V(e){return(e||[]).map(e=>`<button class="chip" data-file="${l(e.path)}">📎 ${l(e.name)} <span class="muted">${e.size?Y(e.size):""}</span></button>`).join("")}function J(e){return(e||[]).map(e=>`<a class="chip" href="${l(e.url)}" target="_blank" rel="noopener">🔗 ${l(e.label||e.url)}</a>`).join("")}function Z(e,t){e.querySelectorAll("[data-file]").forEach(e=>e.onclick=()=>X(t||"materials",e.dataset.file))}let Q=null;async function ee(){if(Q)return Q;const{data:e}=await s.from("class_teachers").select("classes(id, course, section, archived)").eq("teacher_id",o.profile.id);return Q=(Array.isArray(e)?e:[]).map(e=>e.classes).filter(e=>e&&!e.archived).sort((e,t)=>(e.course+e.section).localeCompare(t.course+t.section,void 0,{numeric:!0})),Q}async function te(e){return`<div class="field"><label>Post to these classes</label>\n      <div class="picker">\n        <label class="pick-all"><input type="checkbox" data-all> All my classes</label>\n        ${(await ee()).map(t=>`<label><input type="checkbox" name="cls" value="${t.id}" ${e.includes(t.id)?"checked":""}> ${l(t.course)} – ${l(t.section)}</label>`).join("")}\n      </div></div>`}function se(e){const t=e.querySelector("[data-all]"),s=[...e.querySelectorAll("input[name=cls]")],a=()=>{t.checked=s.every(e=>e.checked)};return t.onchange=()=>{s.forEach(e=>{e.checked=t.checked})},s.forEach(e=>{e.onchange=a}),a(),()=>s.filter(e=>e.checked).map(e=>e.value)}function ae(e){return`<div class="field"><label>Links <span class="muted small">(Claude Slides, Google Slides, YouTube…)</span></label>\n      <div class="links-ed">${(e.length?e:[{url:"",label:""}]).map(ne).join("")}</div>\n      <button type="button" class="btn small ghost" data-addlink>+ Another link</button></div>`}function ne(e){return`<div class="row link-row"><input type="url" placeholder="https://…" value="${l(e.url)}" style="flex:2;min-width:150px">\n      <input type="text" placeholder="Label (optional)" value="${l(e.label||"")}" style="flex:1;min-width:110px"></div>`}function ie(e){return e.querySelector("[data-addlink]").onclick=()=>e.querySelector(".links-ed").insertAdjacentHTML("beforeend",ne({url:""})),()=>{const t=[];for(const s of e.querySelectorAll(".link-row")){const[e,a]=s.querySelectorAll("input"),n=e.value.trim();if(n){if(!K(n))throw new Error("This doesn't look like a web link: "+n);t.push({url:n,label:a.value.trim()})}}return t}}async function oe(e,t){const a=o.profile.is_teacher;t.innerHTML='<div class="muted loading">Loading announcements…</div>';const{data:n,error:i}=await s.from("announcements").select("id, author_id, title, body, links, files, pinned, published, created_at, updated_at, announcement_classes!inner(class_id)").eq("announcement_classes.class_id",e.id).order("pinned",{ascending:!1}).order("created_at",{ascending:!1});if(!t.isConnected)return;if(i)return void(t.innerHTML=`${p(i)}`);let r={};if(a&&n.length){const{data:e}=await s.from("announcement_classes").select("announcement_id, classes(section)").in("announcement_id",n.map(e=>e.id));(e||[]).forEach(e=>{(r[e.announcement_id]=r[e.announcement_id]||[]).push(e.classes?e.classes.section:"?")})}t.innerHTML=`\n      ${a?'<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn primary" id="new-ann">+ New announcement</button></div>':""}\n      ${n.length?n.map(e=>`\n        <article class="card ann" data-id="${e.id}">\n          <div class="row spread">\n            <div class="card-title">${e.pinned?'<span class="pill maroon">📌 Pinned</span> ':""}${l(e.title)}</div>\n            ${a?`<div class="row"><button class="btn small ghost" data-act="pin">${e.pinned?"Unpin":"Pin"}</button><button class="btn small ghost" data-act="edit">Edit</button><button class="btn small ghost" data-act="del" style="color:var(--bad)">Delete</button></div>`:""}\n          </div>\n          <div class="muted small">${z(e.created_at)}${a&&r[e.id]?" · Posted to "+l(r[e.id].sort().join(", ")):""}${e.published?"":" · <strong>Draft (hidden)</strong>"}</div>\n          ${e.body?`<div class="ann-body">${R(e.body)}</div>`:""}\n          ${e.links&&e.links.length||e.files&&e.files.length?`<div class="chips">${J(e.links)}${V(e.files)}</div>`:""}\n        </article>`).join(""):`<div class="empty">${a?"No announcements yet. Post one to this class (and any others) with <strong>+ New announcement</strong>.":"No announcements yet."}</div>`}\n      <dialog id="ann-dlg" class="wide"></dialog>`,Z(t),a&&(document.getElementById("new-ann").onclick=()=>le(e,null,()=>oe(e,t)),t.querySelectorAll("[data-act]").forEach(a=>a.onclick=async()=>{const i=n.find(e=>e.id===a.closest("[data-id]").dataset.id);if("edit"===a.dataset.act)return le(e,i,()=>oe(e,t));if("pin"===a.dataset.act){const{error:a}=await s.from("announcements").update({pinned:!i.pinned}).eq("id",i.id);return a?d(m(a)):oe(e,t)}if("del"===a.dataset.act){const a=(r[i.id]||[]).length;if(!confirm(`Delete "${i.title}"${a>1?` from all ${a} classes it was posted to`:""}? This cannot be undone.`))return;const{error:n}=await s.from("announcements").delete().eq("id",i.id);if(n)return d(m(n));const o=(i.files||[]).map(e=>e.path);o.length&&await s.storage.from("materials").remove(o),d("Announcement deleted"),oe(e,t)}}))}async function le(e,t,a){const n=document.getElementById("ann-dlg");let i=[e.id];if(t){const{data:e}=await s.from("announcement_classes").select("class_id").eq("announcement_id",t.id);i=(e||[]).map(e=>e.class_id)}let o=t?[...t.files||[]]:[];n.innerHTML=`\n      <form method="dialog" id="ann-form">\n        <h2 style="margin-top:0">${t?"Edit announcement":"New announcement"}</h2>\n        <div class="field"><label for="a-title">Title</label><input id="a-title" type="text" required value="${l(t?t.title:"")}" placeholder="e.g. No class on Friday"></div>\n        <div class="field"><label for="a-body">Message</label><textarea id="a-body" rows="6" placeholder="Write your announcement. Web links become clickable.">${l(t?t.body:"")}</textarea></div>\n        ${ae(t&&t.links||[])}\n        <div class="field"><label>Attachments <span class="muted small">(PDF, images, up to 25 MB each)</span></label>\n          <div id="a-files" class="chips"></div>\n          <input type="file" id="a-file" multiple hidden>\n          <button type="button" class="btn small ghost" id="a-attach">+ Attach a file</button></div>\n        ${await te(i)}\n        <label class="row" style="font-weight:500"><input type="checkbox" id="a-pin" ${t&&t.pinned?"checked":""}> Pin to the top</label>\n        <div class="row" style="justify-content:flex-end;margin-top:12px">\n          <button class="btn" value="cancel" formnovalidate>Cancel</button>\n          <button class="btn primary" id="a-save" value="ok">${t?"Save":"Post"}</button>\n        </div>\n      </form>`;const r=ie(n),c=se(n),u=()=>{document.getElementById("a-files").innerHTML=o.map((e,t)=>`<span class="chip">📎 ${l(e.name)} ${e.file?"":`<span class="muted">${Y(e.size||0)}</span>`}<button type="button" class="x" data-rm="${t}" aria-label="Remove">×</button></span>`).join(""),n.querySelectorAll("[data-rm]").forEach(e=>e.onclick=()=>{o.splice(+e.dataset.rm,1),u()})};u();const p=document.getElementById("a-file");document.getElementById("a-attach").onclick=()=>p.click(),p.onchange=()=>{for(const e of p.files)o.push({name:e.name,size:e.size,file:e});p.value="",u()},n.showModal(),document.getElementById("ann-form").addEventListener("submit",async e=>{if(e.submitter&&"cancel"===e.submitter.value)return;e.preventDefault();const l=document.getElementById("a-save");try{const e=r(),u=c();if(!u.length)throw new Error("Tick at least one class.");h(l,!0,o.some(e=>e.file)?"Uploading…":"Saving…");const m=[];for(const e of o)m.push(e.file?await W(e.file):e);const p={title:document.getElementById("a-title").value.trim(),body:document.getElementById("a-body").value.trim(),links:e,files:m,pinned:document.getElementById("a-pin").checked,updated_at:(new Date).toISOString()};let g=t&&t.id;if(t){const{error:e}=await s.from("announcements").update(p).eq("id",g);if(e)throw e;const a=(t.files||[]).filter(e=>!m.some(t=>t.path===e.path)).map(e=>e.path);a.length&&await s.storage.from("materials").remove(a);const n=i.filter(e=>!u.includes(e));if(n.length){const e=await s.from("announcement_classes").delete().eq("announcement_id",g).in("class_id",n);if(e.error)throw e.error}}else{const{data:e,error:t}=await s.from("announcements").insert(p).select("id").single();if(t)throw t;g=e.id}const f=u.filter(e=>!t||!i.includes(e));if(f.length){const e=await s.from("announcement_classes").insert(f.map(e=>({announcement_id:g,class_id:e})));if(e.error)throw e.error}n.close(),d(t?"Saved":`Posted to ${u.length} class${u.length>1?"es":""}`),a()}catch(e){d(m(e))}finally{h(l,!1)}})}async function re(e,t){const a=o.profile.is_teacher;t.innerHTML='<div class="muted loading">Loading materials…</div>';const{data:n,error:i}=await s.from("materials").select("*").eq("class_id",e.id).order("sort_order").order("created_at");if(!t.isConnected)return;if(i)return void(t.innerHTML=`${p(i)}`);const r=[];for(const e of n)r.includes(e.topic)||r.push(e.topic);t.innerHTML=`\n      ${a?'<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn primary" id="new-mat">+ Add material</button></div>':""}\n      ${r.length?r.map(e=>`\n        <section class="topic"><h2>${l(e)}</h2>\n          ${n.filter(t=>t.topic===e).map(e=>`\n            <div class="card mat" data-id="${e.id}">\n              <div class="row spread">\n                <div class="row" style="flex:1;min-width:0">\n                  <span class="mat-ico">${"link"===e.kind?"🔗":/\.pdf$/i.test(e.file_name||"")?"📄":"📎"}</span>\n                  <div style="min-width:0">\n                    ${"link"===e.kind?`<a class="card-title" href="${l(e.url)}" target="_blank" rel="noopener">${l(e.title)}</a>`:`<button class="linklike card-title" data-file="${l(e.file_path)}">${l(e.title)}</button>`}\n                    ${e.notes?`<div class="small">${R(e.notes)}</div>`:""}\n                    ${e.published?"":'<div class="small"><strong>Hidden from students</strong></div>'}\n                  </div>\n                </div>\n                ${a?`<div class="row mat-actions"><button class="btn small ghost" data-act="vis">${e.published?"Hide":"Show"}</button><button class="btn small ghost" data-act="edit">Edit</button><button class="btn small ghost" data-act="del" style="color:var(--bad)">Delete</button></div>`:""}\n              </div>\n            </div>`).join("")}\n        </section>`).join(""):`<div class="empty">${a?"No materials yet. Add decks (PDF) or links with <strong>+ Add material</strong>, grouped by week or topic.":"No materials posted yet."}</div>`}\n      <dialog id="mat-dlg" class="wide"></dialog>`,Z(t),a&&(document.getElementById("new-mat").onclick=()=>de(e,null,r,()=>re(e,t)),t.querySelectorAll("[data-act]").forEach(a=>a.onclick=async()=>{const i=n.find(e=>e.id===a.closest("[data-id]").dataset.id);if("edit"===a.dataset.act)return de(e,i,r,()=>re(e,t));if("vis"===a.dataset.act){const{error:a}=await s.from("materials").update({published:!i.published}).eq("id",i.id);return a?d(m(a)):(d(i.published?"Hidden from students":"Visible to students"),re(e,t))}if("del"===a.dataset.act){if(!confirm(`Delete "${i.title}" from ${e.course} – ${e.section}?`))return;const{error:a}=await s.from("materials").delete().eq("id",i.id);if(a)return d(m(a));if(i.file_path){const{count:e}=await s.from("materials").select("id",{count:"exact",head:!0}).eq("file_path",i.file_path);e||await s.storage.from("materials").remove([i.file_path])}d("Deleted"),re(e,t)}}))}async function de(e,t,a,n){const i=document.getElementById("mat-dlg");let o=null;i.innerHTML=`\n      <form method="dialog" id="mat-form">\n        <h2 style="margin-top:0">${t?"Edit material":"Add material"}</h2>\n        <div class="field"><label for="m-title">Title</label><input id="m-title" type="text" required value="${l(t?t.title:"")}" placeholder="e.g. Module 6 deck: Statistics"></div>\n        <div class="field"><label for="m-topic">Week or topic</label><input id="m-topic" type="text" list="m-topics" required value="${l(t?t.topic:a[a.length-1]||"Week 1")}">\n          <datalist id="m-topics">${a.map(e=>`<option value="${l(e)}">`).join("")}</datalist></div>\n        ${t?"":'<div class="field"><label>Type</label><div class="row">\n          <label class="row" style="font-weight:500;margin:0"><input type="radio" name="kind" value="link" checked> Link</label>\n          <label class="row" style="font-weight:500;margin:0"><input type="radio" name="kind" value="file"> Upload a file</label></div></div>'}\n        <div class="field" id="m-url-f" ${t&&"file"===t.kind?"hidden":""}><label for="m-url">Link</label><input id="m-url" type="url" placeholder="https://…" value="${l(t&&t.url?t.url:"")}"></div>\n        <div class="field" id="m-file-f" hidden><label>File <span class="muted small">(PDF best; up to 25 MB, smaller is kinder to students' data)</span></label>\n          <input type="file" id="m-file" accept=".pdf,.pptx,.docx,.xlsx,image/*"><div class="small muted" id="m-file-info"></div></div>\n        ${t&&"file"===t.kind?`<p class="small muted">File: ${l(t.file_name||"")}. To replace it, delete this material and add it again.</p>`:""}\n        <div class="field"><label for="m-notes">Note for students <span class="muted small">(optional)</span></label><input id="m-notes" type="text" value="${l(t&&t.notes||"")}"></div>\n        ${t?"":await te([e.id])}\n        <label class="row" style="font-weight:500"><input type="checkbox" id="m-pub" ${!t||t.published?"checked":""}> Visible to students now</label>\n        <div class="row" style="justify-content:flex-end;margin-top:12px">\n          <button class="btn" value="cancel" formnovalidate>Cancel</button>\n          <button class="btn primary" id="m-save" value="ok">${t?"Save":"Add"}</button>\n        </div>\n      </form>`;const r=t?()=>[e.id]:se(i),c=()=>t?t.kind:i.querySelector("input[name=kind]:checked").value;i.querySelectorAll("input[name=kind]").forEach(e=>e.onchange=()=>{document.getElementById("m-url-f").hidden="link"!==c(),document.getElementById("m-file-f").hidden="file"!==c()});const u=document.getElementById("m-file");u.onchange=()=>{o=u.files[0]||null;const e=document.getElementById("m-title");o&&!e.value&&(e.value=o.name.replace(/\.[^.]+$/,"")),document.getElementById("m-file-info").innerHTML=o?`${l(o.name)} · ${Y(o.size)}${o.size>10485760?" — large file; consider posting a Google Drive link instead":""}`:""},i.showModal(),document.getElementById("mat-form").addEventListener("submit",async e=>{if(e.submitter&&"cancel"===e.submitter.value)return;e.preventDefault();const a=document.getElementById("m-save");try{const e={title:document.getElementById("m-title").value.trim(),topic:document.getElementById("m-topic").value.trim()||"General",notes:document.getElementById("m-notes").value.trim()||null,published:document.getElementById("m-pub").checked};if("link"===c()){const t=document.getElementById("m-url").value.trim();if(!K(t))throw new Error("Please paste a full web link starting with https://");e.url=t}if(t){h(a,!0,"Saving…");const{error:n}=await s.from("materials").update(e).eq("id",t.id);if(n)throw n}else{const t=r();if(!t.length)throw new Error("Tick at least one class.");if("file"===c()){if(!o)throw new Error("Choose a file to upload.");h(a,!0,"Uploading…");const t=await W(o);Object.assign(e,{file_path:t.path,file_name:t.name})}else h(a,!0,"Saving…");const n=Math.floor(Date.now()/1e3),{error:i}=await s.from("materials").insert(t.map(t=>({...e,kind:c(),class_id:t,sort_order:n})));if(i)throw i}i.close(),d(t?"Saved":"Added"),n()}catch(e){d(m(e))}finally{h(a,!1)}})}async function ce(){const{data:e}=await s.from("announcements").select("id, title, body, pinned, created_at, announcement_classes(class_id, classes(id, course, section))").order("created_at",{ascending:!1}).limit(5);return Array.isArray(e)&&e.length?`<h2>Latest announcements</h2>${e.map(e=>{const t=(e.announcement_classes||[]).map(e=>e.classes).filter(Boolean)[0];return`<a class="card link" href="${t?"#/class/"+t.id+"/stream":"#/"}">\n        <div class="card-title">${e.pinned?"📌 ":""}${l(e.title)}</div>\n        <div class="muted small">${t?l(t.course+" – "+t.section)+" · ":""}${z(e.created_at)}</div>\n        ${e.body?`<div class="small clamp">${l(e.body)}</div>`:""}</a>`}).join("")}`:""}const ue=e=>e?new Date(e).toLocaleString("en-PH",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"No due date",me=e=>{if(!e)return"";const t=new Date(e);return t.setMinutes(t.getMinutes()-t.getTimezoneOffset()),t.toISOString().slice(0,16)},pe=e=>e?new Date(e).toISOString():null,ge=e=>null==e||""===e?"":String(+(+e).toFixed(2));function he(e,t,s){const a=Date.now();return t&&t.returned_at||!s||null===s.score||void 0===s.score?t&&t.returned_at?{key:"graded",label:null!==t.score&&void 0!==t.score?`Graded ${ge(t.score)}/${ge(e.points)}`:"Returned",cls:"ok"}:t&&t.submitted_at?e.due_at&&new Date(t.submitted_at)>new Date(e.due_at)?{key:"late",label:"Turned in late",cls:"warn"}:{key:"submitted",label:"Turned in",cls:"maroon"}:e.due_at&&a>new Date(e.due_at)?{key:"missing",label:"Missing",cls:"bad"}:{key:"assigned",label:"Not yet turned in",cls:""}:{key:"scored",label:`Scored ${ge(s.score)}, not returned`,cls:""}}const fe=e=>`<span class="pill ${e.cls}">${l(e.label)}</span>`,ve=e=>"none"===e.late_policy?"No late work accepted":"penalty"===e.late_policy?`Late work loses ${ge(e.late_penalty_pct)}%`:"Late work accepted";async function ye(e,t=1800,s=.82){if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(e.type)&&!/\.(heic|heif)$/i.test(e.name))return e;try{const a=await createImageBitmap(e),n=Math.min(1,t/Math.max(a.width,a.height)),i=document.createElement("canvas");i.width=Math.round(a.width*n),i.height=Math.round(a.height*n),i.getContext("2d").drawImage(a,0,0,i.width,i.height);const o=await new Promise(e=>i.toBlob(e,"image/jpeg",s));return!o||o.size>=e.size?e:new File([o],e.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"})}catch(t){return e}}const be=e=>[e.allowed_types.includes("pdf")?".pdf,application/pdf":"",e.allowed_types.includes("image")?"image/*":""].filter(Boolean).join(",");function we(e,t){return/\.pdf$/i.test(t.name)||"application/pdf"===t.type?e.allowed_types.includes("pdf"):!(!/^image\//.test(t.type)&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(t.name))&&e.allowed_types.includes("image")}const $e=e=>String(e||"").trim().toLowerCase().replace(/\s+/g," ");function _e(e,t,s){const a=e.filter(e=>e.class_id===t);return a.find(e=>$e(e.name)===s)||("assignments"===s?a.find(e=>/assign/i.test(e.name)):null)}async function ke(e,t,a,n){const i=_e(e,t,a);if(i)return i.id;const{data:o,error:l}=await s.from("grade_categories").insert({class_id:t,name:n,weight:0,sort_order:90}).select("id").single();if(l)throw l;return e.push({id:o.id,class_id:t,name:n,sort_order:90}),o.id}async function xe(e,t){const a=o.profile.is_teacher;t.innerHTML='<div class="muted loading">Loading assignments…</div>';const n=s.from("assignments").select("*").eq("class_id",e.id).order("due_at",{ascending:!0,nullsFirst:!1}).order("created_at"),[{data:i,error:r},d,c]=await Promise.all([n,s.from("submissions").select("assignment_id, roster_id, submitted_at, returned_at, score").eq("class_id",e.id),a?s.from("roster").select("id",{count:"exact",head:!0}).eq("class_id",e.id).eq("status","active"):Promise.resolve({count:0})]);if(!t.isConnected)return;if(r)return void(t.innerHTML=`${p(r)}`);const u=Array.isArray(d.data)?d.data:[],m=c.count||0,g=Date.now(),h=t=>{const s=u.filter(e=>e.assignment_id===t.id);let n;if(a){const e=s.filter(e=>e.submitted_at).length,t=s.filter(e=>e.submitted_at&&!e.returned_at).length;n=`<div class="small muted" style="text-align:right">${e}/${m} turned in${t?`<br><strong style="color:var(--maroon)">${t} to grade</strong>`:""}</div>`}else n=fe(he(t,s[0]));return`<a class="card link" href="#/class/${e.id}/work/${t.id}">\n        <div class="row spread"><div style="min-width:0"><div class="card-title">${l(t.title)}</div>\n          <div class="muted small">Due ${l(ue(t.due_at))} · ${ge(t.points)} pts${t.published?"":" · <strong>Draft (hidden)</strong>"}</div></div>${n}</div></a>`},f=i.filter(e=>!e.due_at||new Date(e.due_at)>=g),v=i.filter(e=>e.due_at&&new Date(e.due_at)<g).reverse();t.innerHTML=`\n      ${a?'<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn primary" id="new-asg">+ New assignment</button></div>':""}\n      ${i.length?`\n        ${f.length?`<h2>Upcoming</h2>${f.map(h).join("")}`:""}\n        ${v.length?`<h2>Past due</h2>${v.map(h).join("")}`:""}`:`<div class="empty">${a?"No assignments yet. Create one with <strong>+ New assignment</strong>.":"No assignments yet."}</div>`}\n      <dialog id="asg-dlg" class="wide"></dialog>`,a&&(document.getElementById("new-asg").onclick=()=>Ee(e,null,t=>{location.hash=`#/class/${e.id}/work/${t}`}))}async function Ee(e,t,a){const n=document.getElementById("asg-dlg");let i=t?[...t.files||[]]:[];const o=t?t.allowed_types:["pdf","image"],r=t?[e.id]:(await ee()).map(e=>e.id),c=await async function(e){const{data:t}=await s.from("grade_categories").select("id, class_id, name, sort_order").in("class_id",e).order("sort_order");return Array.isArray(t)?t:[]}(r.length?r:[e.id]);let u="";if(t&&t.grade_item_id){const{data:e}=await s.from("grade_items").select("category_id").eq("id",t.grade_item_id).maybeSingle(),a=e&&c.find(t=>t.id===e.category_id);u=a?$e(a.name):""}else if(!t){const t=_e(c,e.id,"assignments");u=t?$e(t.name):"assignments"}const p=!(!t||!t.grade_item_id),g=function(e,t,s,a){const n=new Map;[...e.filter(e=>e.class_id===t),...e.filter(e=>e.class_id!==t)].forEach(e=>{const t=$e(e.name);t&&!n.has(t)&&n.set(t,e.name.trim())}),[...n.keys()].some(e=>/assign/.test(e))||n.set("assignments","Assignments");const i=[...n].map(([e,t])=>`<option value="${l(e)}" ${e===a?"selected":""}>${l(t)}</option>`);return s&&i.push(`<option value="" ${""===a?"selected":""}>Don't add to the gradebook</option>`),{html:i.join(""),names:n}}(c,e.id,!p,u);n.innerHTML=`\n      <form method="dialog" id="asg-form">\n        <h2 style="margin-top:0">${t?"Edit assignment":"New assignment"}</h2>\n        <div class="field"><label for="g-title">Title</label><input id="g-title" type="text" required value="${l(t?t.title:"")}" placeholder="e.g. Problem Set 3"></div>\n        <div class="field"><label for="g-ins">Instructions</label><textarea id="g-ins" rows="5" placeholder="What should students do? Web links become clickable.">${l(t?t.instructions:"")}</textarea></div>\n        ${ae(t&&t.links||[])}\n        <div class="field"><label>Attach files for students <span class="muted small">(optional)</span></label>\n          <div id="g-files" class="chips"></div><input type="file" id="g-file" multiple hidden>\n          <button type="button" class="btn small ghost" id="g-attach">+ Attach a file</button></div>\n        <div class="grid2">\n          <div class="field"><label for="g-due">Due date and time</label><input id="g-due" type="datetime-local" value="${me(t?t.due_at:null)}"></div>\n          <div class="field"><label for="g-pts">Points</label><input id="g-pts" type="text" inputmode="decimal" value="${t?ge(t.points):"10"}" required></div>\n        </div>\n        <div class="field"><label>Students can</label>\n          <label class="row" style="font-weight:500;margin:0 0 6px"><input type="checkbox" id="g-pdf" ${!o.includes("pdf")||t&&!t.accept_files?"":"checked"}> Upload PDF files</label>\n          <label class="row" style="font-weight:500;margin:0 0 6px"><input type="checkbox" id="g-img" ${!o.includes("image")||t&&!t.accept_files?"":"checked"}> Upload photos (shrunk automatically)</label>\n          <label class="row" style="font-weight:500;margin:0"><input type="checkbox" id="g-text" ${t&&t.accept_text?"checked":""}> Type an answer</label></div>\n        <div class="grid2">\n          <div class="field"><label for="g-late">Late work</label>\n            <select id="g-late">\n              <option value="allow" ${t&&"allow"!==t.late_policy?"":"selected"}>Accept, no penalty</option>\n              <option value="penalty" ${t&&"penalty"===t.late_policy?"selected":""}>Accept with a penalty</option>\n              <option value="none" ${t&&"none"===t.late_policy?"selected":""}>Don't accept late work</option></select></div>\n          <div class="field" id="g-pen-f" ${t&&"penalty"===t.late_policy?"":"hidden"}><label for="g-pen">Penalty (%)</label><input id="g-pen" type="text" inputmode="decimal" value="${t?ge(t.late_penalty_pct):"10"}"></div>\n        </div>\n        <div class="field"><label for="g-close">Stop accepting work after <span class="muted small">(optional)</span></label><input id="g-close" type="datetime-local" value="${me(t?t.close_at:null)}"></div>\n        ${t?"":await te([e.id])}\n        <div class="field"><label for="g-cat">Gradebook component</label>\n          <select id="g-cat">${g.html}</select>\n          <div class="muted small" id="g-cat-note" style="margin-top:4px"></div></div>\n        <label class="row" style="font-weight:500"><input type="checkbox" id="g-pub" ${!t||t.published?"checked":""}> Visible to students now</label>\n        <div class="row" style="justify-content:flex-end;margin-top:12px">\n          <button class="btn" value="cancel" formnovalidate>Cancel</button>\n          <button class="btn primary" id="g-save" value="ok">${t?"Save":"Create"}</button></div>\n      </form>`;const f=ie(n),v=t?()=>[e.id]:se(n),y=document.getElementById("g-cat"),b=async()=>{const e=y.value,t=document.getElementById("g-cat-note");if(!e)return void(t.textContent="Scores will stay on the assignment only.");const s=g.names.get(e)||e,a=v().filter(t=>!_e(c,t,e));if(!a.length)return void(t.textContent='A score column will be added under "'+s+'".');const n=(await ee()).filter(e=>a.includes(e.id)).map(e=>e.course+" – "+e.section);t.innerHTML='<span style="color:var(--maroon)">'+l(n.join(", "))+" "+(a.length>1?"don't":"doesn't")+' have "'+l(s)+"\" yet. It will be added there with weight 0%. Set its weight in that class's Gradebook › Setup.</span>"};y.onchange=b,n.addEventListener("change",e=>{("cls"===e.target.name||e.target.hasAttribute("data-all"))&&b()}),b();const w=document.getElementById("g-late");w.onchange=()=>{document.getElementById("g-pen-f").hidden="penalty"!==w.value};const $=()=>{document.getElementById("g-files").innerHTML=i.map((e,t)=>`<span class="chip">📎 ${l(e.name)}<button type="button" class="x" data-rm="${t}" aria-label="Remove">×</button></span>`).join(""),n.querySelectorAll("[data-rm]").forEach(e=>e.onclick=()=>{i.splice(+e.dataset.rm,1),$()})};$();const _=document.getElementById("g-file");document.getElementById("g-attach").onclick=()=>_.click(),_.onchange=()=>{for(const e of _.files)i.push({name:e.name,size:e.size,file:e});_.value="",$()},n.showModal(),document.getElementById("asg-form").addEventListener("submit",async o=>{if(o.submitter&&"cancel"===o.submitter.value)return;o.preventDefault();const l=document.getElementById("g-save");try{const o=parseFloat(document.getElementById("g-pts").value);if(!(o>0))throw new Error("Points must be more than 0.");const r=[document.getElementById("g-pdf").checked?"pdf":null,document.getElementById("g-img").checked?"image":null].filter(Boolean),m=document.getElementById("g-text").checked;if(!r.length&&!m)throw new Error("Choose at least one way for students to answer.");const p=w.value,b="penalty"===p?parseFloat(document.getElementById("g-pen").value):0;if("penalty"===p&&!(b>=0&&b<=100))throw new Error("Penalty must be between 0 and 100.");const $=v();if(!$.length)throw new Error("Tick at least one class.");const _=f();h(l,!0,i.some(e=>e.file)?"Uploading…":"Saving…");const k=[];for(const e of i)k.push(e.file?await W(e.file):e);const x={title:document.getElementById("g-title").value.trim(),instructions:document.getElementById("g-ins").value.trim(),links:_,files:k,due_at:pe(document.getElementById("g-due").value),close_at:pe(document.getElementById("g-close").value),points:o,accept_files:r.length>0,allowed_types:r.length?r:["pdf","image"],accept_text:m,late_policy:p,late_penalty_pct:b||0,published:document.getElementById("g-pub").checked};if(t){const{error:i}=await s.from("assignments").update(x).eq("id",t.id);if(i)throw i;const l=y.value;if(t.grade_item_id){const a={title:x.title,max_points:o};if(l&&l!==u&&(a.category_id=await ke(c,e.id,l,g.names.get(l)||l)),t.points!==o||t.title!==x.title||a.category_id){const{error:e}=await s.from("grade_items").update(a).eq("id",t.grade_item_id);if(e)throw e}}else if(l){const a=await ke(c,e.id,l,g.names.get(l)||l),{data:n,error:i}=await s.from("grade_items").insert({class_id:e.id,category_id:a,title:x.title,max_points:o,given_on:x.due_at?x.due_at.slice(0,10):null}).select("id").single();if(i)throw i;await s.from("assignments").update({grade_item_id:n.id}).eq("id",t.id)}return n.close(),d("Saved"),void a(t.id)}const E=y.value;let S=null;for(const t of $){let a=null;if(E){const e=await ke(c,t,E,g.names.get(E)||E),{data:n,error:i}=await s.from("grade_items").insert({class_id:t,category_id:e,title:x.title,max_points:o,given_on:x.due_at?x.due_at.slice(0,10):null}).select("id").single();if(i)throw i;a=n.id}const{data:n,error:i}=await s.from("assignments").insert({...x,class_id:t,grade_item_id:a}).select("id").single();if(i)throw i;t===e.id&&(S=n.id)}n.close(),d(`Created in ${$.length} class${$.length>1?"es":""}`),S?a(S):xe(e,document.getElementById("tab-body"))}catch(e){d(m(e))}finally{h(l,!1)}})}async function Se(e,t,a,n){let i=[];const[{data:o},{data:r}]=await Promise.all([s.from("roster").select("id, class_no, surname, first_name, email").eq("class_id",e.id).eq("status","active").order("class_no",{ascending:!0,nullsFirst:!1}).order("surname"),s.from("submissions").select("*").eq("assignment_id",t.id),s.from("grading_drafts").select("*").eq("assignment_id",t.id)]).then(([e,t,s])=>(i=Array.isArray(s.data)?s.data:[],[e,t]));if(!a.isConnected)return;const c=Array.isArray(o)?o:[],u=Array.isArray(r)?r:[],p=Object.fromEntries(u.map(e=>[e.roster_id,e])),g=Object.fromEntries(i.map(e=>[e.roster_id,e])),f={submitted:0,late:0,graded:0,missing:0,assigned:0,scored:0};c.forEach(e=>f[he(t,p[e.id],g[e.id]).key]++);const v=i.filter(e=>null!==e.score&&void 0!==e.score&&!(p[e.roster_id]&&p[e.roster_id].returned_at));let y="all";const b=()=>{const i=c.filter(e=>{const s=he(t,p[e.id],g[e.id]).key;return"all"===y||("tograde"===y?"submitted"===s||"late"===s||"scored"===s:"missing"===y?"missing"===s||"assigned"===s:"graded"===s)});a.innerHTML=n+`\n        <div class="stats">\n          <button class="stat ${"all"===y?"on":""}" data-f="all"><b>${c.length}</b>All</button>\n          <button class="stat ${"tograde"===y?"on":""}" data-f="tograde"><b>${f.submitted+f.late+f.scored}</b>To return</button>\n          <button class="stat ${"graded"===y?"on":""}" data-f="graded"><b>${f.graded}</b>Returned</button>\n          <button class="stat ${"missing"===y?"on":""}" data-f="missing"><b>${f.missing+f.assigned}</b>${t.due_at&&Date.now()>new Date(t.due_at)?"Missing":"Not yet"}</button>\n        </div>\n        ${v.length?`<div class="row spread card" style="padding:10px 14px"><span class="small">${v.length} scored but not yet returned</span><button class="btn small primary" id="ret-all">Return all ${v.length}</button></div>`:""}\n        ${c.length?`<div class="table-wrap"><table class="tbl click">\n          <thead><tr><th>No.</th><th>Student</th><th>Status</th><th>Score</th></tr></thead>\n          <tbody>${i.map(e=>{const s=p[e.id],a=g[e.id],n=s&&s.returned_at?s.score:a?a.score:null;return`<tr data-r="${e.id}">\n            <td>${l(e.class_no??"")}</td><td><strong>${l(e.surname)}</strong>${e.first_name?", "+l(e.first_name):""}</td>\n            <td>${fe(he(t,s,a))}</td><td>${null!=n?ge(n):"—"}</td></tr>`}).join("")}</tbody>\n        </table></div>`:'<div class="empty">No students in this class yet.</div>'}\n        <dialog id="sub-dlg" class="wide"></dialog><dialog id="asg-dlg" class="wide"></dialog>`,Z(a),a.querySelectorAll("[data-f]").forEach(e=>e.onclick=()=>{y=e.dataset.f,b()}),a.querySelectorAll("tr[data-r]").forEach(o=>o.onclick=()=>{const r=c.find(e=>e.id===o.dataset.r);!function(e,t,a,n,i,o,r){const c=document.getElementById("sub-dlg"),u=he(t,n,i),p=n&&n.returned_at?n:i||n,g=n&&n.submitted_at&&t.due_at&&new Date(n.submitted_at)>new Date(t.due_at),f=o.indexOf(a.id);c.innerHTML=`\n      <form method="dialog" id="sub-form">\n        <div class="row spread"><h2 style="margin:0">${l(a.surname)}${a.first_name?", "+l(a.first_name):""}</h2>${fe(u)}</div>\n        <div class="muted small" style="margin:4px 0 12px">${n&&n.submitted_at?"Turned in "+l(ue(n.submitted_at)):"Nothing turned in online"}</div>\n        ${n&&n.text_answer?`<div class="answer">${R(n.text_answer)}</div>`:""}\n        ${n&&(n.files||[]).length?`<div class="chips" style="margin-bottom:12px">${n.files.map(e=>`<button type="button" class="chip" data-sfile="${l(e.path)}">${/\.pdf$/i.test(e.name)?"📄":"🖼️"} ${l(e.name)}</button>`).join("")}</div>`:""}\n        <div class="grid2">\n          <div class="field"><label for="q-score">Score (out of ${ge(t.points)})</label><input id="q-score" type="text" inputmode="decimal" value="${p?ge(p.score):""}" autocomplete="off"></div>\n          ${g&&"penalty"===t.late_policy?`<div class="field"><label>Late penalty</label><div class="small" style="padding-top:10px">−${ge(t.late_penalty_pct)}%. <button type="button" class="linklike" id="q-pen">Apply to the score</button></div></div>`:"<div></div>"}\n        </div>\n        <div class="field"><label for="q-fb">Feedback for the student</label><textarea id="q-fb" rows="3">${l(p&&p.feedback||"")}</textarea></div>\n        <p class="small muted">${n&&n.returned_at?"Already returned. Saving updates what the student sees.":"<strong>Save</strong> keeps the score private to you. <strong>Save &amp; return</strong> lets the student see it."}</p>\n        <div class="row spread" style="margin-top:8px">\n          <div class="row"><button type="button" class="btn small" id="q-prev" ${f<=0?"disabled":""}>‹ Prev</button><button type="button" class="btn small" id="q-next" ${f>=o.length-1?"disabled":""}>Next ›</button></div>\n          <div class="row"><button class="btn" value="save" id="q-save">Save</button><button class="btn primary" value="return" id="q-ret">${n&&n.returned_at?"Save & keep returned":"Save & return"}</button></div>\n        </div>\n      </form>`,c.querySelectorAll("[data-sfile]").forEach(e=>e.onclick=()=>X("submissions",e.dataset.sfile));const v=document.getElementById("q-pen");v&&(v.onclick=()=>{const e=parseFloat(document.getElementById("q-score").value);e>=0&&(document.getElementById("q-score").value=ge(e*(1-t.late_penalty_pct/100)))}),c.open||c.showModal();let y=!1;const b=e=>{const t=o[f+e];c.close(),r(),setTimeout(()=>document.querySelector(`tr[data-r="${t}"]`)?.click(),700)};document.getElementById("q-prev").onclick=()=>b(-1),document.getElementById("q-next").onclick=()=>b(1),document.getElementById("sub-form").addEventListener("submit",async i=>{i.preventDefault();const l=i.submitter?i.submitter.value:"save",u=document.getElementById("q-score").value.trim(),p=""===u?null:parseFloat(u);if(""!==u&&!(p>=0))return d("Enter a number for the score.");if(null!==p&&p>t.points&&!confirm(`${ge(p)} is more than the ${ge(t.points)} points. Keep it (bonus)?`))return;const g=document.getElementById("q-fb").value.trim()||null;if("return"===l&&null===p&&!confirm("Return without a score (feedback only)?"))return;const v=i.submitter;h(v,!0,"Saving…");try{if("return"===l||n&&n.returned_at)await Ie(e,t,a.id,n,p,g);else{const{error:n}=await s.from("grading_drafts").upsert({assignment_id:t.id,roster_id:a.id,class_id:e.id,score:p,feedback:g,updated_at:(new Date).toISOString()});if(n)throw n}}catch(e){return h(v,!1),d(m(e))}h(v,!1),y=!0,d("return"===l?"Saved and returned":"Saved"),f<o.length-1?b(1):(c.close(),r())})}(e,t,r,p[r.id],g[r.id],i.map(e=>e.id),()=>Se(e,t,a,n))});const o=document.getElementById("ret-all");o&&(o.onclick=async()=>{if(confirm(`Return ${v.length} scored submission${v.length>1?"s":""} to the students? They will see their score and feedback.`)){h(o,!0,"Returning…");try{for(const s of v)await Ie(e,t,s.roster_id,p[s.roster_id],s.score,s.feedback)}catch(s){return h(o,!1),d(m(s)),Se(e,t,a,n)}d("Returned"),Se(e,t,a,n)}}),document.getElementById("asg-edit").onclick=()=>Ee(e,t,()=>T(e.id,"work/"+t.id)),document.getElementById("asg-del").onclick=()=>async function(e,t){if(!confirm(`Delete "${t.title}" from ${e.course} – ${e.section}? All student submissions and their files for it will be deleted too. This cannot be undone.`))return;const a=t.grade_item_id&&confirm("Also remove its column (and scores) from the gradebook?\nOK = remove it, Cancel = keep the scores."),n=`${e.id}/${t.id}`,{data:i}=await s.storage.from("submissions").list(n,{limit:1e3});for(const e of i||[]){const{data:t}=await s.storage.from("submissions").list(`${n}/${e.name}`,{limit:1e3}),a=(t||[]).map(t=>`${n}/${e.name}/${t.name}`);a.length&&await s.storage.from("submissions").remove(a)}const{error:o}=await s.from("assignments").delete().eq("id",t.id);if(o)return d(m(o));a&&await s.from("grade_items").delete().eq("id",t.grade_item_id);const l=(t.files||[]).map(e=>e.path);l.length&&await s.storage.from("materials").remove(l),d("Assignment deleted"),location.hash=`#/class/${e.id}/work`}(e,t)};b()}async function Ie(e,t,a,n,i,o){const l={score:i,feedback:o||null,returned_at:n&&n.returned_at||(new Date).toISOString()},r=n?await s.from("submissions").update(l).eq("id",n.id):await s.from("submissions").insert({...l,assignment_id:t.id,roster_id:a,class_id:e.id});if(r.error)throw r.error;await s.from("grading_drafts").delete().eq("assignment_id",t.id).eq("roster_id",a)}async function qe(){const e=new Date(Date.now()+12096e5).toISOString(),[{data:t},{data:a}]=await Promise.all([s.from("assignments").select("id, class_id, title, due_at, points, classes(course, section)").gte("due_at",new Date(Date.now()-864e5).toISOString()).lte("due_at",e).order("due_at").limit(10),s.from("submissions").select("assignment_id, submitted_at")]);if(!Array.isArray(t))return"";const n=new Set((Array.isArray(a)?a:[]).filter(e=>e.submitted_at).map(e=>e.assignment_id)),i=t.filter(e=>!n.has(e.id)).slice(0,5);return i.length?`<h2>Due soon</h2>${i.map(e=>`<a class="card link" href="#/class/${e.class_id}/work/${e.id}">\n      <div class="row spread"><div><div class="card-title">${l(e.title)}</div>\n      <div class="muted small">${e.classes?l(e.classes.course+" – "+e.classes.section)+" · ":""}${ge(e.points)} pts</div></div>\n      <span class="pill ${new Date(e.due_at)<Date.now()?"bad":"warn"}">${l(ue(e.due_at))}</span></div></a>`).join("")}`:""}const Be=[[93,"1.00"],[90,"1.25"],[87,"1.50"],[84,"1.75"],[80,"2.00"],[75,"2.25"],[70,"2.50"],[65,"2.75"],[60,"3.00"],[55,"4.00"],[0,"5.00"]],Te={math10:{label:"Math 10",trans:[[93,"1.00"],[90,"1.25"],[87,"1.50"],[84,"1.75"],[80,"2.00"],[75,"2.25"],[70,"2.50"],[60,"2.75"],[50,"3.00"],[45,"4.00"],[0,"5.00"]],cats:[["Long Exams",40],["Group Project",20],["Activities & Homework",25],["Quizzes",15]]},math174:{label:"Math 174",trans:Be,cats:[["Long Exams",60],["Final Exam",25],["Exercises",15]]},blank:{label:"Other course (standard table, I'll add categories)",trans:Be,cats:[]}},Ae=e=>/^\s*math\s*-?\s*10\s*$/i.test(e.course),Me=e=>e.map(([e,t])=>({min:e,grade:t})),Le=["INC","DRP","4.00","5.00"];async function Ce(e,t){t.innerHTML='<div class="muted loading">Loading gradebook…</div>';const[a,n,i,o,r,c]=await Promise.all([s.from("grade_categories").select("*").eq("class_id",e.id).order("sort_order").order("created_at"),s.from("grade_items").select("*").eq("class_id",e.id).order("sort_order").order("given_on",{nullsFirst:!1}).order("created_at"),s.from("scores").select("item_id, roster_id, points, excused").eq("class_id",e.id),s.from("roster").select("id, class_no, student_no, surname, first_name, email").eq("class_id",e.id).eq("status","active").order("class_no",{ascending:!0,nullsFirst:!1}).order("surname"),s.from("grade_overrides").select("*").eq("class_id",e.id),s.rpc("class_grades",{p_class:e.id})]);if(!t.isConnected)return;const u=[a,n,i,o].find(e=>e.error);if(u)return void(t.innerHTML=`${p(u.error)}`);const g={c:e,cats:a.data,items:n.data,roster:o.data,totalsError:c.error,scores:{},overrides:Object.fromEntries((r.data||[]).map(e=>[e.roster_id,e])),totals:Object.fromEntries((c.data||[]).map(e=>[e.roster_id,e]))};for(const e of i.data)g.scores[e.item_id+"|"+e.roster_id]=e;if(!g.cats.length)return He(g,t,!0);!function(e,t){const{c:a,cats:n,items:i,roster:o}=e,r=De(n),c=n.map(e=>({g:e,its:i.filter(t=>t.category_id===e.id)})),u=c.flatMap(e=>e.its),p=u.filter(e=>!e.released).length;t.innerHTML=`\n      <div class="row spread gb-bar">\n        <div class="row">\n          <button class="btn small primary" id="gb-add">+ Add item</button>\n          <button class="btn small" id="gb-imp">Import scores</button>\n          <button class="btn small" id="gb-exp">Export</button>\n          <button class="btn small" id="gb-setup">Setup</button>\n        </div>\n        <label class="row release"><input type="checkbox" id="gb-rel" ${a.release_running_grade?"checked":""}> Students can see their class standing</label>\n      </div>\n      ${e.totalsError?`<div class="alert bad errbox"><div><strong>Couldn't calculate class standings.</strong> Your scores are safe.<br><span class="small">Details: ${l(e.totalsError.message||String(e.totalsError))}${e.totalsError.code?" ("+l(e.totalsError.code)+")":""}</span></div><button class="btn small" data-retry>Try again</button></div>`:""}\n      ${r>100?`<div class="alert bad">Category weights add up to ${ge(r)}%, more than 100%. Open <strong>Setup</strong> to fix them.</div>`:r<100?`<div class="alert info small">Your categories add up to <strong>${ge(r)}%</strong> of the final grade (e.g. the lab part only). Class standings are computed out of that ${ge(r)}%, then transmuted.</div>`:""}\n      ${p?`<div class="row spread card" style="padding:10px 14px"><span class="small">${p} item${p>1?"s are":" is"} hidden from students (👁 = visible)</span><button class="btn small" id="gb-relall">Release all</button></div>`:""}\n      <input type="file" id="gb-file" accept=".csv,.xlsx,.xls,.txt" hidden>\n      ${u.length?"":'<div class="empty" style="margin-bottom:12px">No items yet. Tap <strong>+ Add item</strong> (e.g. "Long Exam 1") or <strong>Import scores</strong> from TsekMate.</div>'}\n      <div class="table-wrap gb"><table class="tbl gbt">\n        <thead>\n          <tr class="cats"><th class="stick" rowspan="2">Student</th>\n            ${c.map(({g:e,its:t})=>`<th colspan="${Math.max(1,t.length)}" class="cat">${l(e.name)} <span class="muted">${ge(e.weight)}%</span></th>`).join("")}\n            <th rowspan="2" class="tot">Standing</th><th rowspan="2" class="tot">Grade</th></tr>\n          <tr>${c.map(({its:e})=>e.length?e.map(e=>`<th class="item" data-item="${e.id}" title="Tap to edit">\n              <div>${l(e.title)}</div><div class="muted small">${"overall"===e.bonus?"up to +"+ge(e.max_points)+"%":(e.bonus?"+":"/")+ge(e.max_points)} ${e.released?"👁":"🔒"}</div>${je(e)}</th>`).join(""):'<th class="item muted small">—</th>').join("")}</tr>\n        </thead>\n        <tbody>${o.map(t=>`<tr>\n          <td class="stick"><button class="linklike name" data-stu="${t.id}">${l(t.class_no??"")} ${l(t.surname)}</button><div class="muted tiny">${l(t.first_name)}</div></td>\n          ${c.map(({its:s})=>s.length?s.map(s=>((t,s)=>{const a=e.scores[t.id+"|"+s.id],n=a?a.excused?"ex":ge(a.points):"";return`<td class="sc"><input class="cellin" data-i="${t.id}" data-r="${s.id}" value="${l(n)}" inputmode="decimal" aria-label="${l(t.title)} for ${l(s.surname)}"></td>`})(s,t)).join(""):"<td></td>").join("")}\n          <td class="tot" data-pct="${t.id}">${e.totals[t.id]&&null!==e.totals[t.id].percent?ge(e.totals[t.id].percent):"—"}</td>\n          <td class="tot" data-gr="${t.id}"><strong>${l((t=>{const s=e.overrides[t.id],a=e.totals[t.id];return s?s.grade:a&&a.up_grade?a.up_grade:"—"})(t))}</strong></td></tr>`).join("")}</tbody>\n      </table></div>\n      <p class="muted small">Type a score and move on; it saves by itself. Type <strong>ex</strong> to excuse a student. <strong>Class standing</strong> counts only categories that already have scores (e.g. before the project, it is out of the other 80%), then transmutes. Blank scores are ${"zero"===a.missing_policy?"counted as 0":"left out"} (change in Setup). Students see a standing from released items only.</p>\n      <dialog id="gb-dlg" class="wide"></dialog>`;let g=null;t.querySelectorAll(".cellin").forEach(n=>{n.addEventListener("keydown",e=>{if("Enter"===e.key||"ArrowDown"===e.key||"ArrowUp"===e.key){e.preventDefault();const s=[...t.querySelectorAll(`.cellin[data-i="${n.dataset.i}"]`)],a=s.indexOf(n)+("ArrowUp"===e.key?-1:1);s[a]?s[a].focus():n.blur()}}),n.addEventListener("focus",()=>n.select()),n.addEventListener("change",async()=>{const o=i.find(e=>e.id===n.dataset.i),r=n.dataset.i+"|"+n.dataset.r,c=n.value.trim().toLowerCase();let u;if(""===c)u=await s.from("scores").delete().eq("item_id",n.dataset.i).eq("roster_id",n.dataset.r);else if("ex"===c||"x"===c)u=await s.from("scores").upsert({item_id:n.dataset.i,roster_id:n.dataset.r,class_id:a.id,points:null,excused:!0,updated_at:(new Date).toISOString()});else{const e=parseFloat(c);if(!(e>=0))return n.classList.add("bad"),d('Type a number, "ex", or leave blank.');e>o.max_points&&d("overall"===o.bonus?`Note: +${ge(e)}% is more than the +${ge(o.max_points)}% you set (saved anyway).`:o.bonus?`Note: ${ge(e)} is more than the ${ge(o.max_points)} extra-credit points you set (saved anyway).`:`Note: ${ge(e)} is more than the ${ge(o.max_points)} points (saved as bonus).`),u=await s.from("scores").upsert({item_id:n.dataset.i,roster_id:n.dataset.r,class_id:a.id,points:e,excused:!1,updated_at:(new Date).toISOString()})}if(u.error)return n.classList.add("bad"),d(m(u.error));n.classList.remove("bad"),n.classList.add("saved"),setTimeout(()=>n.classList.remove("saved"),900),""===c?delete e.scores[r]:e.scores[r]={points:"ex"===c||"x"===c?null:parseFloat(c),excused:"ex"===c||"x"===c},clearTimeout(g),g=setTimeout(async()=>{const{data:n,error:i}=await s.rpc("class_grades",{p_class:a.id});if(i)return d("Couldn't update standings: "+(i.message||i));(n||[]).forEach(s=>{e.totals[s.roster_id]=s;const a=t.querySelector(`[data-pct="${s.roster_id}"]`);a&&(a.textContent=null!==s.percent?ge(s.percent):"—");const n=t.querySelector(`[data-gr="${s.roster_id}"]`);n&&(n.innerHTML=`<strong>${l(s.override||s.up_grade||"—")}</strong>`)})},700)})}),document.getElementById("gb-rel").onchange=async e=>{const{error:t}=await s.from("classes").update({release_running_grade:e.target.checked}).eq("id",a.id);if(t)return e.target.checked=!e.target.checked,d(m(t));a.release_running_grade=e.target.checked,d(e.target.checked?"Students can now see their class standing":"Class standing hidden from students")};const f=document.getElementById("gb-relall");f&&(f.onclick=async()=>{if(!confirm(`Release all ${p} hidden item${p>1?"s":""}? Each student will see only their own scores.`))return;const{error:e}=await s.from("grade_items").update({released:!0}).eq("class_id",a.id).eq("released",!1);if(e)return d(m(e));d("Released"),Ce(a,t)}),document.getElementById("gb-add").onclick=()=>Pe(e,null,t),t.querySelectorAll("[data-item]").forEach(s=>s.onclick=()=>Pe(e,i.find(e=>e.id===s.dataset.item),t)),t.querySelectorAll("[data-stu]").forEach(a=>a.onclick=()=>function(e,t,a){const{c:n}=e,i=e.totals[t.id],o=e.overrides[t.id],r=document.getElementById("gb-dlg");r.innerHTML=`\n      <form method="dialog" id="sg-form">\n        <h2 style="margin:0">${l(t.surname)}${t.first_name?", "+l(t.first_name):""}</h2>\n        <div class="muted small">${l([t.class_no?"Class no. "+t.class_no:"",t.student_no,t.email].filter(Boolean).join(" · "))}</div>\n        <div class="grade-box" style="margin-top:12px"><div class="big">${i&&null!==i.percent?ge(i.percent)+"%":"—"}</div>\n          <div>Class standing, transmuted: <strong>${l(i&&i.up_grade?i.up_grade:"—")}</strong>${i&&+i.bonus?`<br>Includes <strong>+${ge(i.bonus)}%</strong> overall extra credit`:""}${o?`<br>Final grade set by you: <strong>${l(o.grade)}</strong>`:""}\n          ${Ue(e.cats,i&&i.breakdown)}</div></div>\n        ${i&&i.breakdown&&i.breakdown.length?`<table class="tbl" style="margin-bottom:12px"><tbody>${i.breakdown.map(e=>`<tr><td>${l(e.category)}${+e.bonus?` <span class="pill gold">+${ge(e.bonus)} extra</span>`:""}</td><td class="muted">${ge(e.weight)}%</td><td><strong>${ge(e.percent)}%</strong></td></tr>`).join("")}</tbody></table>`:""}\n        <div class="field"><label for="sg-ov">Final grade override</label>\n          <select id="sg-ov"><option value="">None (use computed grade)</option>${Le.map(e=>`<option ${o&&o.grade===e?"selected":""}>${e}</option>`).join("")}\n            ${o&&!Le.includes(o.grade)?`<option selected>${l(o.grade)}</option>`:""}<option value="__other">Other…</option></select></div>\n        <div class="field"><label for="sg-note">Note (only you see this)</label><input id="sg-note" type="text" value="${l(o&&o.note||"")}" placeholder="e.g. Missed Long Exam 2, medical"></div>\n        <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Close</button><button class="btn primary" value="ok">Save</button></div>\n      </form>`,r.showModal(),document.getElementById("sg-form").addEventListener("submit",async e=>{if(e.submitter&&"cancel"===e.submitter.value)return;e.preventDefault();let i=document.getElementById("sg-ov").value;if("__other"===i&&(i=(prompt("Final grade to show, e.g. 3.00")||"").trim(),!i))return;const o=document.getElementById("sg-note").value.trim()||null,l=i?await s.from("grade_overrides").upsert({roster_id:t.id,class_id:n.id,grade:i,note:o,updated_at:(new Date).toISOString()}):await s.from("grade_overrides").delete().eq("roster_id",t.id);if(l.error)return d(m(l.error));r.close(),d("Saved"),Ce(n,a)})}(e,o.find(e=>e.id===a.dataset.stu),t)),document.getElementById("gb-setup").onclick=()=>He(e,t,!1),document.getElementById("gb-exp").onclick=()=>function(e){const{c:t,cats:s,items:a,roster:n}=e,i=s.flatMap(e=>a.filter(t=>t.category_id===e.id).map(t=>({i:t,g:e}))),o=["Class no.","Student no.","Surname","First name","UP email",...i.map(({i:e})=>"overall"===e.bonus?`${e.title} (extra credit, +% overall)`:e.bonus?`${e.title} (extra credit, up to ${ge(e.max_points)})`:`${e.title} (/${ge(e.max_points)})`),...s.map(e=>`${e.name} % (${ge(e.weight)}%)`),"Overall extra credit %","Class standing %","Weight covered %","Transmuted","Final grade"],l=n.map(t=>{const a=e.totals[t.id]||{},n=a.breakdown||[];return[t.class_no??"",t.student_no??"",t.surname,t.first_name,t.email,...i.map(({i:s})=>{const a=e.scores[s.id+"|"+t.id];return a?a.excused?"EX":a.points:""}),...s.map(e=>{const t=n.find(t=>t.category===e.name);return t?t.percent:""}),+a.bonus||"",a.percent??"",n.reduce((e,t)=>e+(+t.weight||0),0)||"",a.up_grade??"",(e.overrides[t.id]||{}).grade||a.up_grade||""]}),r=`${t.course} ${t.section} gradebook ${(new Date).toISOString().slice(0,10)}`,c=document.getElementById("gb-dlg");c.innerHTML=`<h2 style="margin-top:0">Export gradebook</h2><p class="small">Includes every item, category percentages, running grade and final grade for ${n.length} students.</p>\n      <div class="row"><button class="btn primary" id="ex-xlsx">Excel (.xlsx)</button><button class="btn" id="ex-csv">CSV</button><button class="btn ghost" id="ex-close">Close</button></div>`,c.showModal(),document.getElementById("ex-close").onclick=()=>c.close(),document.getElementById("ex-csv").onclick=()=>{O(r+".csv",[o,...l]),c.close()},document.getElementById("ex-xlsx").onclick=async()=>{try{await P();const e=window.XLSX.utils.aoa_to_sheet([o,...l]);e["!cols"]=o.map((e,t)=>({wch:t<5?[8,12,18,22,28][t]:12}));const t=window.XLSX.utils.book_new();window.XLSX.utils.book_append_sheet(t,e,"Gradebook"),window.XLSX.writeFile(t,r+".xlsx"),c.close()}catch(e){d(m(e))}}}(e);const v=document.getElementById("gb-file");document.getElementById("gb-imp").onclick=()=>v.click(),v.onchange=()=>{v.files[0]&&async function(e,t,a){const{c:n,cats:i,items:o,roster:r}=e;let c;try{c=await N(t)}catch(e){return d(e.message)}const u=c.slice(0,6).findIndex(e=>e.some(e=>/score|points|mark/i.test(e)));if(u<0)return d('No "Score" column found. TsekMate\'s "Scores CSV" works directly.');const p=c[u].map(e=>String(e).trim().toLowerCase()),g=e=>p.findIndex(t=>e.test(t)),f={sec:g(/^section$/),no:g(/class\s*no|^no\.?$|^cn$/),name:g(/^name$|student/),email:g(/mail/),score:g(/^score$|^points?$|^raw/),out:g(/out\s*of|^total|^max/)};f.score<0&&(f.score=g(/score|points/));const v=e=>String(e||"").replace(/[\s–\-_]+/g,"").toUpperCase(),y=c.slice(u+1).filter(e=>e.some(e=>String(e).trim())),b=Object.fromEntries(r.map(e=>[e.email,e])),w=Object.fromEntries(r.filter(e=>null!==e.class_no).map(e=>[e.class_no,e]));let $=0;const _=[],k=[];let x=null;for(const e of y){if(f.sec>=0&&String(e[f.sec]).trim()&&v(e[f.sec])!==v(n.section)){$++;continue}const t=parseFloat(String(e[f.score]).trim());f.out>=0&&!x&&(x=parseFloat(e[f.out])||null);const s=f.email>=0?String(e[f.email]).trim().toLowerCase():"",a=f.no>=0?parseInt(String(e[f.no]).trim(),10):NaN,i=s&&b[s]||!isNaN(a)&&w[a]||null,o=[isNaN(a)?"":"#"+a,f.name>=0?e[f.name]:"",s].filter(Boolean).join(" ");!i||isNaN(t)?k.push({label:o,why:isNaN(t)?"no score":"not on the class list"}):_.push({who:i,sc:t,nameInFile:f.name>=0?String(e[f.name]).trim():""})}const E=document.getElementById("gb-dlg"),S=t.name.replace(/\.[^.]+$/,"").replace(/^(CheckUP|TsekMate)(beta)?-/i,"").replace(/-scores?$/i,"").replace(/-/g," "),I=_.filter(e=>e.nameInFile&&!e.nameInFile.toUpperCase().includes(e.who.surname.toUpperCase().split(" ")[0]));E.innerHTML=`\n      <form method="dialog" id="im-form">\n        <h2 style="margin-top:0">Import scores: ${l(t.name)}</h2>\n        <p class="small"><strong>${_.length}</strong> matched to ${l(n.course)} – ${l(n.section)}${$?` · ${$} from other sections skipped`:""}${k.length?` · <span style="color:var(--bad)">${k.length} not matched</span>`:""}.</p>\n        ${k.length?`<details class="small"><summary>Show rows not matched</summary><ul>${k.slice(0,50).map(e=>`<li>${l(e.label)}: ${l(e.why)}</li>`).join("")}</ul></details>`:""}\n        ${I.length?`<div class="alert bad small">${I.length} name${I.length>1?"s":""} in the file don't match the class list for the same class no. (e.g. ${l(I[0].nameInFile)} → ${l(I[0].who.surname)}). Check that the class numbers in TsekMate match KlasMate before importing.</div>`:""}\n        <div class="field"><label>Put the scores in</label>\n          <select id="im-target"><option value="__new">A new item…</option>${o.map(e=>`<option value="${e.id}">${l(e.title)} (/${ge(e.max_points)})</option>`).join("")}</select></div>\n        <div id="im-new" class="grid2">\n          <div class="field"><label for="im-title">Item name</label><input id="im-title" type="text" value="${l(S)}"></div>\n          <div class="field"><label for="im-max">Total points</label><input id="im-max" type="text" inputmode="decimal" value="${x?ge(x):""}"></div>\n          <div class="field"><label for="im-cat">Category</label><select id="im-cat">${i.map(e=>`<option value="${e.id}" ${/quiz|exam/i.test(S)&&new RegExp(/quiz/i.test(S)?"quiz":"exam","i").test(e.name)?"selected":""}>${l(e.name)}</option>`).join("")}</select></div>\n        </div>\n        <p class="muted small">Existing scores for the same students in that item are replaced. Students see them only after you release the item.</p>\n        <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancel</button>\n          <button class="btn primary" id="im-go" value="ok" ${_.length?"":"disabled"}>Import ${_.length} score${1===_.length?"":"s"}</button></div>\n      </form>`,E.showModal();const q=document.getElementById("im-target");q.onchange=()=>{document.getElementById("im-new").hidden="__new"!==q.value},document.getElementById("im-form").addEventListener("submit",async e=>{if(e.submitter&&"cancel"===e.submitter.value)return;e.preventDefault();const t=document.getElementById("im-go");try{let e=q.value;if(h(t,!0,"Importing…"),"__new"===e){const t=parseFloat(document.getElementById("im-max").value);if(!(t>0))throw new Error("Enter the total points.");const{data:a,error:i}=await s.from("grade_items").insert({class_id:n.id,category_id:document.getElementById("im-cat").value,title:document.getElementById("im-title").value.trim()||S,max_points:t,released:!1,sort_order:Math.floor(Date.now()/1e3)}).select("id").single();if(i)throw i;e=a.id}const{error:i}=await s.from("scores").upsert(_.map(t=>({item_id:e,roster_id:t.who.id,class_id:n.id,points:t.sc,excused:!1,updated_at:(new Date).toISOString()})));if(i)throw i;E.close(),d(`${_.length} scores imported`),Ce(n,a)}catch(e){h(t,!1),d(m(e))}})}(e,v.files[0],t),v.value=""}}(g,t)}const je=e=>"overall"===e.bonus?'<span class="pill gold">+% overall</span>':"category"===e.bonus?'<span class="pill gold">extra credit</span>':"";function De(e){return e.reduce((e,t)=>e+(+t.weight||0),0)}async function Pe(e,t,a){const{c:n,cats:i}=e,o=document.getElementById("gb-dlg");o.innerHTML=`\n      <form method="dialog" id="it-form">\n        <h2 style="margin-top:0">${t?"Edit item":"Add a graded item"}</h2>\n        <div class="field"><label for="i-title">Name</label><input id="i-title" type="text" required value="${l(t?t.title:"")}" placeholder="e.g. Long Exam 1"></div>\n        <div class="field"><label>Type</label>\n          <label class="row" style="font-weight:500;margin:0 0 4px"><input type="radio" name="ikind" value="" ${t&&t.bonus?"":"checked"}> Regular graded item</label>\n          <label class="row" style="font-weight:500;margin:0 0 4px"><input type="radio" name="ikind" value="category" ${t&&"category"===t.bonus?"checked":""}> Extra credit in a category <span class="muted small">(points added without raising the category's total)</span></label>\n          <label class="row" style="font-weight:500;margin:0"><input type="radio" name="ikind" value="overall" ${t&&"overall"===t.bonus?"checked":""}> Extra credit on the overall standing <span class="muted small">(the score is % points added, e.g. 2 = +2%)</span></label></div>\n        <div class="grid2">\n          <div class="field" id="i-cat-f"><label for="i-cat">Category</label><select id="i-cat">${i.map(e=>`<option value="${e.id}" ${t&&t.category_id===e.id?"selected":""}>${l(e.name)} (${ge(e.weight)}%)</option>`).join("")}</select></div>\n          <div class="field"><label for="i-max" id="i-max-l">Total points</label><input id="i-max" type="text" inputmode="decimal" required value="${t?ge(t.max_points):""}" placeholder="e.g. 50"></div>\n          <div class="field"><label for="i-date">Date (optional)</label><input id="i-date" type="date" value="${t&&t.given_on?t.given_on:""}"></div>\n        </div>\n        <label class="row" style="font-weight:500"><input type="checkbox" id="i-rel" ${t&&t.released?"checked":""}> Students can see their score for this item</label>\n        ${t?"":`<div style="margin-top:10px">${await te([n.id])}<p class="muted small" style="margin-top:-6px">In other classes it goes into the category with the same name (created if missing).</p></div>`}\n        <div class="row spread" style="margin-top:12px">\n          ${t?'<button type="button" class="btn ghost" id="i-del" style="color:var(--bad)">Delete item</button>':"<span></span>"}\n          <div class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="i-save" value="ok">${t?"Save":"Add"}</button></div>\n        </div>\n      </form>`;const r=t?()=>[n.id]:se(o),c=()=>o.querySelector("input[name=ikind]:checked").value||null,u=()=>{const e=c();document.getElementById("i-cat-f").hidden="overall"===e,document.getElementById("i-max-l").textContent="overall"===e?"Most a student can get (%)":"category"===e?"Extra-credit points (most a student can get)":"Total points",document.getElementById("i-max").placeholder="overall"===e?"e.g. 5":"category"===e?"e.g. 3":"e.g. 50"};o.querySelectorAll("input[name=ikind]").forEach(e=>{e.onchange=u}),u(),o.showModal(),t&&(document.getElementById("i-del").onclick=async()=>{if(!confirm(`Delete "${t.title}" and all its scores from this class? This cannot be undone.`))return;const{error:e}=await s.from("grade_items").delete().eq("id",t.id);if(e)return d(m(e));o.close(),d("Item deleted"),Ce(n,a)}),document.getElementById("it-form").addEventListener("submit",async e=>{if(e.submitter&&"cancel"===e.submitter.value)return;e.preventDefault();const l=document.getElementById("i-save");try{const e=parseFloat(document.getElementById("i-max").value);if(!(e>0))throw new Error("Total points must be more than 0.");const u={title:document.getElementById("i-title").value.trim(),max_points:e,bonus:c(),given_on:document.getElementById("i-date").value||null,released:document.getElementById("i-rel").checked},m=document.getElementById("i-cat").value;if(h(l,!0,"Saving…"),t){const{error:e}=await s.from("grade_items").update({...u,category_id:m}).eq("id",t.id);if(e)throw e}else{const e=i.find(e=>e.id===m);for(const t of r()){let a=m;t!==n.id&&(a=await Ne(t,e));const{error:i}=await s.from("grade_items").insert({...u,class_id:t,category_id:a,sort_order:Math.floor(Date.now()/1e3)});if(i)throw i}}o.close(),d(t?"Saved":"Added"),Ce(n,a)}catch(e){d(m(e))}finally{h(l,!1)}})}async function Ne(e,t){const{data:a}=await s.from("grade_categories").select("id, name").eq("class_id",e),n=(a||[]).find(e=>e.name.trim().toLowerCase()===t.name.trim().toLowerCase());if(n)return n.id;const{data:i,error:o}=await s.from("grade_categories").insert({class_id:e,name:t.name,weight:t.weight,method:t.method,drop_lowest:t.drop_lowest,sort_order:t.sort_order}).select("id").single();if(o)throw o;return i.id}async function He(e,t,s){const{c:a}=e;let n=e.cats.map(e=>({...e})),i=(a.transmutation||[]).map(e=>[e.min,e.grade]).sort((e,t)=>t[0]-e[0]);const o=Ae(a)?"math10":/174/.test(a.course)?"math174":"blank",r=s?t:document.getElementById("gb-dlg"),c=async()=>{r.innerHTML=`\n        <form ${s?"":'method="dialog"'} id="su-form" class="${s?"card":""}">\n          <h2 style="margin-top:0">${s?"Set up this gradebook":"Gradebook setup"}</h2>\n          <div class="field"><label>Start from a template</label>\n            <div class="row">${Object.entries(Te).map(([e,t])=>`<button type="button" class="btn small ${e===o?"primary":""}" data-tpl="${e}">${l(t.label)}</button>`).join("")}</div>\n            <p class="muted small">A template fills in the categories and the transmutation table below. You can still change them.</p></div>\n          <div class="field"><label>Categories and weights</label>\n            <div class="cat-ed">${n.map((e,t)=>`<div class="row cat-row" data-k="${t}">\n              <input type="text" class="c-name" value="${l(e.name)}" placeholder="Category" style="flex:2;min-width:130px">\n              <span class="row" style="flex:0 0 auto;gap:4px"><input type="text" class="c-w" value="${ge(e.weight)}" inputmode="decimal" style="width:70px">%</span>\n              <select class="c-m" style="width:auto;flex:1;min-width:120px"><option value="points" ${"average"!==e.method?"selected":""}>Total points</option><option value="average" ${"average"===e.method?"selected":""}>Average of items</option></select>\n              <label class="row small drop-opt" title="Off = every score counts"><input type="checkbox" class="c-dx" ${+e.drop_lowest>0?"checked":""}\n                onchange="this.parentNode.querySelector('.c-dn').hidden = !this.checked"> Drop lowest\n                <span class="c-dn row" style="gap:4px" ${+e.drop_lowest>0?"":"hidden"}><input type="text" class="c-d" value="${+e.drop_lowest>0?e.drop_lowest:1}" inputmode="numeric" style="width:42px"> score(s)</span></label>\n              <button type="button" class="x" data-rmcat="${t}" aria-label="Remove">×</button></div>`).join("")}</div>\n            <div class="row spread"><button type="button" class="btn small ghost" id="su-addcat">+ Add category</button><span class="small" id="su-sum"></span></div>\n            <p class="muted small">"Total points" adds up all scores in the category (a 50-point exam counts more than a 20-point one). "Average of items" gives each item equal weight.\n              Every score counts unless you tick <strong>Drop lowest</strong> for a category (for example, to drop each student's worst quiz).</p></div>\n          <div class="field"><label>Transmutation (lowest % for each grade)</label>\n            <div class="trans">${i.map(([e,t],s)=>`<div class="row"><input type="text" class="t-g" value="${l(t)}" style="width:70px"> from <input type="text" class="t-m" value="${ge(e)}" inputmode="decimal" style="width:70px">%</div>`).join("")}</div>\n            <p class="muted small">Percentages are cut to 2 decimals, never rounded up: 92.999 counts as 92.99 (so 1.00 needs a full 93).</p></div>\n          <div class="field"><label>Blank scores</label>\n            <label class="row" style="font-weight:500;margin:0 0 4px"><input type="radio" name="mp" value="exclude" ${"zero"!==a.missing_policy?"checked":""}> Leave them out until I enter a score (running grade "so far")</label>\n            <label class="row" style="font-weight:500;margin:0"><input type="radio" name="mp" value="zero" ${"zero"===a.missing_policy?"checked":""}> Count them as 0</label></div>\n          ${s?"":`<details><summary class="small">Also apply this setup to other classes…</summary>${await te([])}\n            <p class="muted small">Copies the categories (matched by name), weights and transmutation. Scores and items are not copied.</p></details>`}\n          <div class="row" style="justify-content:flex-end;margin-top:12px">\n            ${s?"":'<button class="btn" value="cancel" formnovalidate>Cancel</button>'}\n            <button class="btn primary" id="su-save" value="ok">Save setup</button></div>\n        </form>`;const t=()=>{const e=[...r.querySelectorAll(".c-w")].reduce((e,t)=>e+(parseFloat(t.value)||0),0),t=document.getElementById("su-sum");t.textContent=100===e?"Total: 100%":e<100?`Total: ${ge(e)}% (standings are computed out of this)`:`Total: ${ge(e)}% (more than 100%)`,t.style.color=e>100?"var(--bad)":100===e?"var(--ok)":"var(--muted)"};r.querySelectorAll(".c-w").forEach(e=>e.oninput=t),t(),r.querySelectorAll("[data-tpl]").forEach(t=>t.onclick=()=>{u();const s=Te[t.dataset.tpl];if(!n.length||!s.cats.length||confirm("Replace these categories with the template? Categories that already have items are kept.")){if(s.cats.length){const t=n.filter(t=>t.id&&e.items.some(e=>e.category_id===t.id));n=s.cats.map(([e,s],a)=>{const n=t.find(t=>t.name.toLowerCase()===e.toLowerCase());return n?{...n,weight:s,sort_order:10*a}:{name:e,weight:s,method:"points",drop_lowest:0,sort_order:10*a}}),t.filter(e=>!n.includes(e)&&!n.some(t=>t.id===e.id)).forEach(e=>n.push({...e,weight:0}))}i=s.trans.map(e=>[...e]),c()}}),r.querySelectorAll("[data-rmcat]").forEach(t=>t.onclick=()=>{u();const s=n[+t.dataset.rmcat];if(s.id&&e.items.some(e=>e.category_id===s.id))return d("This category has items. Move or delete its items first.");n.splice(+t.dataset.rmcat,1),c()}),document.getElementById("su-addcat").onclick=()=>{u(),n.push({name:"",weight:0,method:"points",drop_lowest:0}),c()};const p=s?()=>[]:se(r);document.getElementById("su-form").addEventListener("submit",async e=>{if(e.submitter&&"cancel"===e.submitter.value)return;e.preventDefault(),u();const t=document.getElementById("su-save");try{if(!n.length)throw new Error("Add at least one category.");if(n.some(e=>!e.name.trim()))throw new Error("Every category needs a name.");const e=De(n);if(e>100&&!confirm(`The weights add up to ${ge(e)}%, more than 100%. Save anyway?`))return;const o=Me(i.filter(([e,t])=>t&&!isNaN(e)));if(!o.length)throw new Error("The transmutation table is empty.");h(t,!0,"Saving…"),await Fe(a.id,n,o,r.querySelector("input[name=mp]:checked").value,!1);const l=p().filter(e=>e!==a.id);for(const e of l)await Fe(e,n,o,null,!0);s||r.close(),d("Setup saved"),T(a.id,"grades")}catch(e){h(t,!1),d(m(e))}})},u=()=>{const e=[...r.querySelectorAll(".cat-row")];n=e.map((e,t)=>({...n[+e.dataset.k],name:e.querySelector(".c-name").value.trim(),weight:parseFloat(e.querySelector(".c-w").value)||0,method:e.querySelector(".c-m").value,drop_lowest:e.querySelector(".c-dx").checked?Math.max(1,parseInt(e.querySelector(".c-d").value,10)||1):0,sort_order:10*t})),i=[...r.querySelectorAll(".trans .row")].map(e=>[parseFloat(e.querySelector(".t-m").value),e.querySelector(".t-g").value.trim()])};if(s&&!n.length){const e=Te[o];n=e.cats.map(([e,t],s)=>({name:e,weight:t,method:"points",drop_lowest:0,sort_order:10*s})),i=e.trans.map(e=>[...e])}await c(),s||r.showModal()}async function Fe(e,t,a,n,i){const o={transmutation:a};n&&(o.missing_policy=n);const{error:l}=await s.from("classes").update(o).eq("id",e);if(l)throw l;const{data:r}=await s.from("grade_categories").select("id, name").eq("class_id",e),d=[];for(const a of t){const t={name:a.name,weight:a.weight,method:a.method||"points",drop_lowest:a.drop_lowest||0,sort_order:a.sort_order||0},n=i?((r||[]).find(e=>e.name.trim().toLowerCase()===a.name.trim().toLowerCase())||{}).id:a.id;if(n){const e=await s.from("grade_categories").update(t).eq("id",n);if(e.error)throw e.error;d.push(n)}else{const a=await s.from("grade_categories").insert({...t,class_id:e}).select("id").single();if(a.error)throw a.error;d.push(a.data.id)}}if(i)return;let c=(r||[]).map(e=>e.id).filter(e=>!d.includes(e));if(c.length){const{data:e}=await s.from("grade_items").select("category_id").in("category_id",c);c=c.filter(t=>!(e||[]).some(e=>e.category_id===t)),c.length&&await s.from("grade_categories").delete().in("id",c)}}function Ue(e,t){if(!t||!t.length)return"";const s=t.map(e=>e.category),a=t.reduce((e,t)=>e+(+t.weight||0),0),n=De(e),i=e.filter(e=>+e.weight>0&&!s.includes(e.name)).map(e=>e.name);return`<div class="muted small">Based on ${l(s.join(", "))} (${ge(a)}%${n&&100!==n?" of "+ge(n)+"%":" of the grade"}).${i.length?" Not yet included: "+l(i.join(", "))+".":""}</div>`}function Oe(e,t,s,a,n,i,o){let l=0,r=0,d=0;if(t.forEach(e=>{if("overall"===e.bonus){const t=s[e.id];t&&!t.excused&&null!==t.points&&(d+=+t.points)}}),e.forEach(e=>{const n=t.filter(t=>t.category_id===e.id).map(e=>{const t=s[e.id];if(t&&t.excused)return null;let n=void 0!==i[e.id]?i[e.id]:t&&null!==t.points&&void 0!==t.points?+t.points:null;return null!==n||e.bonus||"zero"!==a||(n=0),{i:e,pts:n}}).filter(Boolean),d=n.filter(e=>null!==e.pts&&!e.i.bonus&&+e.i.max_points>0).sort((e,t)=>e.pts/e.i.max_points-t.pts/t.i.max_points||String(e.i.id).localeCompare(String(t.i.id))).slice(+e.drop_lowest||0);let c=null;if(d.length){const t=d.reduce((e,t)=>e+ +t.i.max_points,0);c="average"===e.method?d.reduce((e,t)=>e+t.pts/t.i.max_points,0)/d.length*100:d.reduce((e,t)=>e+t.pts,0)/t*100,c+=n.filter(e=>"category"===e.i.bonus&&null!==e.pts).reduce((e,t)=>e+t.pts,0)/t*100}else void 0!==o[e.id]&&(c=o[e.id]);null!==c&&+e.weight>0&&(l+=+e.weight,r+=c*e.weight)}),!l)return{pct:null,grade:null};const c=Math.floor(100*(Math.min(100,r/l+d)+1e-10))/100;return{pct:c,grade:Re(c,n)}}function Re(e,t){const s=(t||[]).slice().sort((e,t)=>t.min-e.min).find(t=>e>=+t.min);return s?s.grade:"5.00"}async function ze(){const t=o.profile,a=t.is_teacher;r(`\n      <a href="#/" class="small">← My classes</a>\n      <h1>Settings</h1>\n      <form class="card" id="me-form">\n        <div class="card-title" style="margin-bottom:10px">Your profile</div>\n        <div class="row" style="gap:14px;margin-bottom:12px">\n          ${v(t).replace('class="avatar"','class="avatar big-av"')}\n          <div class="row"><input type="file" id="ph-file" accept="image/*" hidden>\n            <button type="button" class="btn small" id="ph-btn">Change photo</button>\n            ${t.photo_url?'<button type="button" class="btn small ghost" id="ph-google">Use my Google photo</button>':""}</div>\n        </div>\n        <div class="field"><label for="me-name">Name shown in KlasMate</label><input id="me-name" type="text" value="${l(t.full_name||"")}" required></div>\n        <div class="muted small" style="margin-bottom:10px">${l(t.email)}${a?" · Teacher":""}</div>\n        <div class="row" style="justify-content:flex-end"><button class="btn primary" id="me-save">Save</button></div>\n      </form>\n      ${a?'\n        <div class="card stack" id="storage-card"><div class="card-title">Storage</div><div class="muted small loading">Checking…</div></div>\n        <div class="card stack"><div class="card-title">Back up everything</div>\n          <p class="small" style="margin:0">Downloads one Excel file with all your classes: class lists, gradebooks (every score), assignments and submissions (status, scores, feedback), announcements and materials. Uploaded files themselves are not included. The free plan has no automatic backups, so do this at least at midterms and at the end of the term.</p>\n          <div><button class="btn primary" id="bk-btn">Download backup (.xlsx)</button></div></div>':""}\n      <div class="card stack"><div class="card-title">Help</div>\n        <div class="row"><a class="btn small" href="#/help/student">Student guide</a>${a?'<a class="btn small" href="#/help/teacher">Teacher guide</a>':""}</div></div>\n      <p class="muted small center-text">KlasMate · version ${l(e)}</p>`),document.getElementById("me-form").addEventListener("submit",async e=>{e.preventDefault();const a=document.getElementById("me-save");h(a,!0,"Saving…");const n=document.getElementById("me-name").value.trim(),{error:i}=await s.from("profiles").update({full_name:n}).eq("id",t.id);if(h(a,!1),i)return d(m(i));t.full_name=n,Ye(),y(),d("Saved")});const n=document.getElementById("ph-file");document.getElementById("ph-btn").onclick=()=>n.click(),n.onchange=async()=>{const e=n.files[0];if(n.value="",e)try{const a=await ye(e,400,.85),n=`${t.id}/photo-${Date.now()}.jpg`,{error:i}=await s.storage.from("avatars").upload(n,a,{contentType:"image/jpeg"});if(i)throw i;const o=s.storage.from("avatars").getPublicUrl(n).data.publicUrl,{error:l}=await s.from("profiles").update({photo_url:o}).eq("id",t.id);if(l)throw l;const{data:r}=await s.storage.from("avatars").list(t.id),c=(r||[]).map(e=>`${t.id}/${e.name}`).filter(e=>e!==n);c.length&&await s.storage.from("avatars").remove(c),t.photo_url=o,Ye(),d("Photo updated"),ze()}catch(e){d(m(e))}};const i=document.getElementById("ph-google");i&&(i.onclick=async()=>{const e=(o.session.user.user_metadata||{}).avatar_url||null,{error:a}=await s.from("profiles").update({photo_url:e}).eq("id",t.id);if(a)return d(m(a));t.photo_url=e,Ye(),d("Using your Google photo"),ze()}),a?(document.getElementById("bk-btn").onclick=e=>Ke(e.target),async function(){const e=document.getElementById("storage-card");if(!e)return;let t=0,a=0;try{let e=0;for(;;){const{data:a}=await s.storage.from("materials").list(o.profile.id,{limit:1e3,offset:e});if((a||[]).forEach(e=>{t+=e.metadata&&e.metadata.size||0}),!a||a.length<1e3)break;e+=1e3}(await Ge("submissions","files")).forEach(e=>(e.files||[]).forEach(e=>{a+=e.size||0}))}catch(e){}if(!e.isConnected)return;const n=t+a,i=Math.min(100,n/1073741824*100);e.innerHTML=`<div class="card-title">Storage</div>\n      <div class="meter"><span style="width:${i.toFixed(1)}%;background:${i>80?"var(--bad)":i>60?"var(--warn)":"var(--ok)"}"></span></div>\n      <div class="small"><strong>${Y(n)}</strong> of about 1 GB used (${i.toFixed(1)}%) · your files ${Y(t)} · student submissions ${Y(a)}</div>\n      <div class="muted small">${i>80?"Almost full. Download a backup, then delete old assignments (their files go with them) or post big decks as links.":"Tip: post big decks as Google Drive or Claude Slides links to save space."}</div>`}()):y()}function Ye(){try{localStorage.setItem(_,JSON.stringify(o.profile))}catch(e){}}async function Ge(e,t,a){const n=[];let i=0;for(;;){let o=s.from(e).select(t).range(i,i+999);a&&(o=a(o));const{data:l,error:r}=await o;if(r)throw r;if(n.push(...l),l.length<1e3)return n;i+=1e3}}async function Ke(e){h(e,!0,"Collecting…");try{await P();const[e,t,s,a,n,i,o,l,r,c,u]=await Promise.all([Ge("classes","id, course, section, description, join_code, archived, missing_policy, release_running_grade, transmutation, terms(name)"),Ge("roster","id, class_id, class_no, student_no, surname, first_name, email, status, user_id"),Ge("grade_categories","id, class_id, name, weight, method, drop_lowest"),Ge("grade_items","id, class_id, category_id, title, max_points, given_on, released, bonus"),Ge("scores","item_id, roster_id, points, excused, updated_at"),Ge("grade_overrides","roster_id, grade, note"),Ge("assignments","id, class_id, title, due_at, points, late_policy, late_penalty_pct, published"),Ge("submissions","assignment_id, roster_id, submitted_at, text_answer, files, score, feedback, returned_at"),Ge("announcements","id, title, body, pinned, published, created_at"),Ge("announcement_classes","announcement_id, class_id"),Ge("materials","class_id, topic, title, kind, url, file_name, published, created_at")]),m=Object.fromEntries(e.map(e=>[e.id,`${e.course} – ${e.section}`])),p=Object.fromEntries(t.map(e=>[e.id,e])),g=Object.fromEntries(a.map(e=>[e.id,e])),h=Object.fromEntries(s.map(e=>[e.id,e])),f=Object.fromEntries(o.map(e=>[e.id,e])),v=e=>{const t=p[e]||{};return[t.class_no??"",t.student_no??"",t.surname||"",t.first_name||"",t.email||""]},y=e=>e?new Date(e).toLocaleString("en-PH"):"",b={Classes:[["Class","Term","Description","Join code","Archived","Blank scores","Standing released","Transmutation"]].concat(e.map(e=>[m[e.id],e.terms?e.terms.name:"",e.description||"",e.join_code,e.archived?"yes":"",e.missing_policy,e.release_running_grade?"yes":"no",(e.transmutation||[]).map(e=>`${e.grade}≥${e.min}`).join(" ")])),"Class lists":[["Class","Class no.","Student no.","Surname","First name","UP email","Status","Signed in"]].concat(t.map(e=>[m[e.class_id],e.class_no??"",e.student_no??"",e.surname,e.first_name,e.email,e.status,e.user_id?"yes":"no"])),Categories:[["Class","Category","Weight %","Method","Drop lowest"]].concat(s.map(e=>[m[e.class_id],e.name,e.weight,e.method,e.drop_lowest])),Scores:[["Class","Category","Item","Out of","Released","Class no.","Student no.","Surname","First name","UP email","Score","Excused","Updated"]].concat(n.map(e=>{const t=g[e.item_id]||{};return p[e.roster_id],[m[t.class_id],"overall"===t.bonus?"Extra credit (overall %)":((h[t.category_id]||{}).name||"")+(t.bonus?" (extra credit)":""),t.title,t.max_points,t.released?"yes":"no",...v(e.roster_id),e.points??"",e.excused?"EX":"",y(e.updated_at)]})),"Final grade overrides":[["Class","Class no.","Student no.","Surname","First name","UP email","Grade","Note"]].concat(i.map(e=>[m[(p[e.roster_id]||{}).class_id],...v(e.roster_id),e.grade,e.note||""])),Submissions:[["Class","Assignment","Due","Class no.","Student no.","Surname","First name","UP email","Turned in","Late","Typed answer","Files","Score","Out of","Feedback","Returned"]].concat(l.map(e=>{const t=f[e.assignment_id]||{};return[m[t.class_id],t.title,y(t.due_at),...v(e.roster_id),y(e.submitted_at),e.submitted_at&&t.due_at&&new Date(e.submitted_at)>new Date(t.due_at)?"late":"",e.text_answer||"",(e.files||[]).map(e=>e.name).join("; "),e.score??"",t.points,e.feedback||"",y(e.returned_at)]})),Announcements:[["Posted","Title","Message","Classes","Pinned","Visible"]].concat(r.map(e=>[y(e.created_at),e.title,e.body,c.filter(t=>t.announcement_id===e.id).map(e=>m[e.class_id]).join(", "),e.pinned?"yes":"",e.published?"yes":"no"])),Materials:[["Class","Week/topic","Title","Type","Link or file","Visible","Added"]].concat(u.map(e=>[m[e.class_id],e.topic,e.title,e.kind,e.url||e.file_name||"",e.published?"yes":"no",y(e.created_at)]))},w=window.XLSX.utils.book_new();for(const[e,t]of Object.entries(b)){const s=window.XLSX.utils.aoa_to_sheet(t);s["!cols"]=t[0].map(e=>({wch:Math.min(40,Math.max(10,String(e).length+4))})),window.XLSX.utils.book_append_sheet(w,s,e)}window.XLSX.writeFile(w,`KlasMate backup ${(new Date).toISOString().slice(0,10)}.xlsx`),d(`Backup downloaded: ${e.length} classes, ${t.length} students, ${n.length} scores`)}catch(e){d(m(e))}finally{h(e,!1)}}async function We(){if(o.access||await x().catch(()=>null),!E())return void(location.hash="#/");r('<a href="#/" class="small">← My classes</a><h1>Teachers and storage</h1><div class="muted loading">Loading…</div>');const[e,t,n]=await Promise.all([s.rpc("km_admin_overview"),s.rpc("km_admin_storage"),s.rpc("km_my_classes_usage")]);if(e.error)return r(`<a href="#/" class="small">← My classes</a><h1>Teachers and storage</h1>${p(e.error)}`);const i=e.data,c=t.data||{db_bytes:0,files:{}},u=n.data||[];o.access.pending=i.requests.length,y();const g=(e,t)=>{const s=Math.min(100,e/t*100);return`<div class="meter"><span style="width:${s.toFixed(1)}%;background:${s>80?"var(--bad)":s>60?"var(--warn)":"var(--ok)"}"></span></div>\n        <div class="small"><strong>${Y(e)}</strong> of ${t>=1073741824?"1 GB":Math.round(t/1048576)+" MB"} (${s.toFixed(1)}%)</div>`},f=c.files||{},v=(+f.materials||0)+(+f.submissions||0)+(+f.avatars||0);r(`<a href="#/" class="small">← My classes</a>\n      <h1>Teachers and storage</h1>\n      <p class="muted small">Only you see this page. Each teacher sees only their own classes, students and grades; you can't open theirs either.</p>\n\n      <div class="card stack"><div class="card-title">Requests to teach ${i.requests.length?`<span class="pill bad">${i.requests.length} waiting</span>`:""}</div>\n        ${i.requests.length?i.requests.map(e=>{return`<div class="row spread adm-row">\n            <div><strong>${l(e.full_name||e.email)}</strong><br><span class="muted small">${l(e.email)} · asked ${t=e.requested_at,t?new Date(t).toLocaleDateString("en-PH",{month:"short",day:"numeric",year:"numeric"}):""}</span></div>\n            <div class="row"><button class="btn small primary" data-approve="${e.user_id}">Approve</button><button class="btn small" data-decline="${e.user_id}">Decline</button></div></div>`;var t}).join(""):'<div class="muted small">No requests waiting.</div>'}</div>\n\n      <div class="card stack"><div class="card-title">Add a teacher directly</div>\n        <form class="row" id="adm-add"><input id="adm-email" type="email" placeholder="name@up.edu.ph" required style="flex:1;min-width:180px">\n          <button class="btn primary" id="adm-add-btn">Add teacher</button></form>\n        <div class="muted small">If they haven't signed in yet, they become a teacher the first time they do.</div>\n        ${i.invites.length?'<div class="small" style="margin-top:6px"><strong>Added, not signed in yet</strong></div>'+i.invites.map(e=>`<div class="row spread adm-row">\n            <span class="small">${l(e.email)}</span><button class="btn small" data-cancel="${l(e.email)}">Cancel</button></div>`).join(""):""}</div>\n\n      <div class="card stack"><div class="card-title">Approved teachers (${i.teachers.length})</div>\n        ${i.teachers.map(e=>`<div class="row spread adm-row">\n            <div><strong>${l(e.full_name||e.email)}</strong> ${e.is_admin?'<span class="pill maroon">Admin</span>':""}<br><span class="muted small">${l(e.email)} · ${e.classes} class${1===e.classes?"":"es"}</span></div>\n            ${e.is_admin?"":`<button class="btn small" data-remove="${e.user_id}" data-name="${l(e.full_name||e.email)}">Remove</button>`}</div>`).join("")}\n        <div class="muted small">Removing a teacher closes their classes to them but keeps all their data. Approving them again gives everything back.</div></div>\n\n      <div class="card stack"><div class="card-title">Storage (Supabase Free)</div>\n        <div class="small"><strong>Database</strong> — whole project, shared with OpisMate</div>${g(+c.db_bytes||0,524288e3)}\n        <div class="small" style="margin-top:8px"><strong>Uploaded files</strong> — decks ${Y(+f.materials||0)}, student work ${Y(+f.submissions||0)}, photos ${Y(+f.avatars||0)}</div>${g(v,1073741824)}\n        <div class="muted small">Scores and typed answers are tiny; PDFs and photos fill space. Past 80%, clean up old classes below.</div></div>\n\n      <div class="card stack"><div class="card-title">Clean up old classes (yours)</div>\n        <div class="alert warn small" style="margin:0"><strong>Download your records first:</strong> deleting removes the class list, scores, submissions and student files for good.\n          <div style="margin-top:6px"><button class="btn small" id="adm-backup">Download backup (.xlsx)</button></div></div>\n        ${u.length?u.map(e=>`<div class="row spread adm-row">\n            <div><strong>${l(e.course)} – ${l(e.section)}</strong> ${e.archived?'<span class="pill">Archived</span>':""}<br>\n              <span class="muted small">${e.students} student${1===+e.students?"":"s"} · ${e.files} file${1===+e.files?"":"s"} (${Y(+e.file_bytes||0)})</span></div>\n            ${e.archived?`<button class="btn small danger" data-del="${e.class_id}" data-sec="${l(e.section)}" data-name="${l(e.course+" – "+e.section)}">Delete…</button>`:'<span class="muted tiny">Archive first<br>(class › Settings)</span>'}</div>`).join(""):'<div class="muted small">No classes.</div>'}</div>\n      <dialog id="adm-dlg"></dialog>`);const b=async(e,t,a,n)=>{h(e,!0,"…");const{data:i,error:o}=await s.rpc(t,a);if(o)return h(e,!1),d(m(o));d("function"==typeof n?n(i):n),await x(),We()};a.querySelectorAll("[data-approve]").forEach(e=>e.onclick=()=>b(e,"km_admin_decide",{p_user:e.dataset.approve,p_approve:!0},"Approved. They can create classes now.")),a.querySelectorAll("[data-decline]").forEach(e=>e.onclick=()=>b(e,"km_admin_decide",{p_user:e.dataset.decline,p_approve:!1},"Request declined")),a.querySelectorAll("[data-cancel]").forEach(e=>e.onclick=()=>b(e,"km_admin_cancel_invite",{p_email:e.dataset.cancel},"Cancelled")),a.querySelectorAll("[data-remove]").forEach(e=>e.onclick=()=>{confirm(`Remove ${e.dataset.name} as a teacher? Their classes close to them, but nothing is deleted.`)&&b(e,"km_admin_remove_teacher",{p_user:e.dataset.remove},"Teacher removed")}),document.getElementById("adm-add").addEventListener("submit",e=>{e.preventDefault(),b(document.getElementById("adm-add-btn"),"km_admin_add_teacher",{p_email:document.getElementById("adm-email").value},e=>"invited"===e?"Added. They become a teacher when they first sign in.":"Added as a teacher.")}),document.getElementById("adm-backup").onclick=e=>Ke(e.currentTarget),a.querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>function(e,t,a){const n=document.getElementById("adm-dlg");n.innerHTML=`<form method="dialog" class="stack">\n      <h2 style="margin:0">Delete ${l(t)}?</h2>\n      <p class="small" style="margin:0">This permanently deletes the class list, gradebook, assignments, submissions and student files. It cannot be undone.</p>\n      <label class="row small" style="font-weight:400"><input type="checkbox" id="del-bk"> I have downloaded a backup of my records.</label>\n      <div class="field"><label for="del-type">Type the section <strong>${l(a)}</strong> to confirm</label><input id="del-type" autocomplete="off"></div>\n      <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel">Cancel</button><button class="btn danger" id="del-go" value="go" disabled>Delete permanently</button></div></form>`;const i=n.querySelector("#del-go"),o=()=>{i.disabled=!(n.querySelector("#del-bk").checked&&n.querySelector("#del-type").value.trim()===a)};n.querySelector("#del-bk").onchange=o,n.querySelector("#del-type").oninput=o,i.onclick=async a=>{a.preventDefault(),h(i,!0,"Deleting…");try{const{data:a,error:i}=await s.rpc("km_class_files",{p_class:e});if(i)throw i;const o=(a||[]).map(e=>"string"==typeof e?e:e.km_class_files);for(let e=0;e<o.length;e+=100){const{error:t}=await s.storage.from("submissions").remove(o.slice(e,e+100));if(t)throw t}const{error:l}=await s.from("classes").delete().eq("id",e);if(l)throw l;n.close(),d(`${t} deleted`),We()}catch(e){h(i,!1),d(m(e))}},n.showModal()}(e.dataset.del,e.dataset.name,e.dataset.sec))}const Xe=[["02_student_number.sql",()=>s.from("roster").select("student_no").limit(0)],["03_grading_drafts.sql",()=>s.from("grading_drafts").select("assignment_id").limit(0)],["04_gradebook.sql",()=>s.from("grade_overrides").select("roster_id").limit(0)],["05_keepalive.sql",()=>s.rpc("ping")],["06_extra_credit.sql",()=>s.from("grade_items").select("bonus").limit(0)],["07_no_round_up.sql",()=>s.rpc("grading_rules")],["08_teacher_approval.sql",()=>s.rpc("km_my_access")]];let Ve=null,Je=!1;function Ze(){document.getElementById("dbwarn-slot")?.remove();const e=Ve&&Ve.missing.length?`<div class="alert bad dbwarn"><strong>Database update needed</strong> (only you see this).\n      In <strong>Supabase › SQL Editor</strong>, run ${Ve.missing.map(e=>`<code>${l(e)}</code>`).join(", then ")}\n      from Desktop › Mate Apps › KlasMate (f. UPgrade) › source › supabase${Ve.missing.length>1?", in that order":""}.\n      Then run <code>notify pgrst, 'reload schema';</code> and refresh this page.\n      Some parts of KlasMate won't work until then; your data is safe.</div>`:"";if(!e)return;const t=document.createElement("div");t.id="dbwarn-slot",t.innerHTML=e,a.prepend(t)}async function Qe(){if(a.classList.remove("wide"),!o.session)return I();if(!o.profile){const e=function(){try{const e=JSON.parse(localStorage.getItem(_)||"null");return e&&o.session&&e.id===o.session.user.id?e:null}catch(e){return null}}();if(e)o.profile=e,k().then(()=>{if(!o.profile)return $();o.profile.is_teacher!==e.is_teacher?Qe():y()}).catch(()=>{});else{if(!navigator.onLine)return y(),r(`<div style="margin-top:12vh">${p(new Error("offline"))}</div>`);try{await k()}catch(e){if(m(e)===c)return y(),r(`<div style="margin-top:12vh">${p(e)}</div>`);o.authError=m(e)}if(!o.profile)return await s.auth.signOut(),o.session=null,I()}}y(),!o.access&&navigator.onLine&&x().then(()=>{o.session&&y()}).catch(()=>{});const e=location.hash.replace(/^#\/?/,"").split("/");return navigator.onLine||"help"===e[0]?"class"===e[0]&&e[1]?T(e[1],e.slice(2).join("/")):"settings"===e[0]?ze():"admin"===e[0]?We():"help"===e[0]?function(e){const t=o.profile&&o.profile.is_teacher;"teacher"!==e||t||(e="student");const s=(e,t)=>`<section class="card help"><h2>${e}</h2>${t}</section>`,a=`\n      <h1>Student guide</h1>\n      <p class="muted">KlasMate is your class portal for announcements, decks, assignments and grades.</p>\n      ${s("1. Signing in","<ol><li>Open <strong>klasmate.justinmesias.com</strong>.</li><li>Tap <strong>Sign in with your UP Google account</strong> and choose your <strong>@up.edu.ph</strong> account. Personal Gmail accounts are not accepted.</li>\n        <li>Your classes appear automatically if your teacher uploaded the class list. If not, type the <strong>join code</strong> your teacher gave and tap <strong>Request to join</strong>, then wait for approval.</li></ol>")}\n      ${s("2. Put it on your phone","<ul><li><strong>iPhone:</strong> open the link in Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li><li><strong>Android:</strong> in Chrome or Brave, tap <strong>⋮</strong>, then <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>\n        <li>If the text looks tiny, turn off <strong>Desktop site</strong> in your browser's ⋮ menu.</li></ul>")}\n      ${s("3. Inside a class","<ul><li><strong>Stream:</strong> announcements. 📌 Pinned posts stay on top. Tap 📎 to open attachments.</li><li><strong>Materials:</strong> decks and links, by week or topic.</li>\n        <li><strong>Assignments:</strong> what's due and your status: <em>Not yet turned in, Turned in, Turned in late, Missing, Graded</em>.</li><li><strong>My grades:</strong> your released scores and your class standing. Open <em>What if…?</em> to try possible scores for things not graded yet (for example the final exam) and see what you need for each grade. It's only a calculator: nothing is saved or sent.</li></ul>")}\n      ${s("4. Turning in work","<ol><li>Open the assignment and read the instructions.</li><li>Type your answer and/or tap <strong>+ Add a file or photo</strong>. Photos are made smaller automatically before uploading.</li>\n        <li>Tap <strong>Turn in</strong>. You can change your work and turn it in again until your teacher returns it (or the deadline passes, if late work isn't accepted).</li><li>When it's returned, you'll see your score and your teacher's feedback.</li></ol>")}\n      ${s("5. Your grades","<ul><li>You see only scores your teacher has <strong>released</strong>.</li><li><strong>Class standing</strong> counts only the parts of the grade that already have scores, for example before the project it is out of the other 80%. It is transmuted to the UP scale (1.00–5.00).</li>\n        <li>Your standing is not your final grade until the term ends.</li></ul>")}\n      ${s("6. Privacy","<p>Only you and your teacher can see your scores, submissions and files. Other students cannot see your name or anything about you. This is enforced by the database itself, in line with the Data Privacy Act of 2012.</p>")}\n      ${s("Problems?",'<ul><li><strong>"KlasMate only accepts UP accounts"</strong>: sign out of Google and sign in with your @up.edu.ph account.</li><li><strong>Your class isn\'t showing</strong>: tell your teacher your UP email so they can add you.</li>\n        <li><strong>Something looks old</strong>: close the app fully and open it again.</li></ul>')}`,n=`\n      <h1>Teacher guide</h1>\n      <p class="muted">Everything you can do in KlasMate, in the order you'll usually do it.</p>\n      ${s("1. Classes and class lists","<ul><li>New teachers: sign in, then tap <strong>Request access to teach</strong> on the home page. You can create classes once the KlasMate admin approves you.</li><li><strong>+ New class</strong> on the home screen. Set the term in the class's <strong>Settings</strong>.</li>\n        <li><strong>People › Upload class list</strong>: the ISKOLAR class roster PDF, or a CSV/Excel file with Class no., Surname, First name, UP email. Students with non-UP emails are skipped; add them later with <strong>+ Add one</strong>.</li>\n        <li><strong>Join code</strong> (Settings): students request to join; approve them under People. Turn joining off when the list is complete.</li><li><strong>Drop</strong> keeps a student's scores; <strong>Delete</strong> removes everything.</li></ul>")}\n      ${s("2. Announcements and materials","<ul><li><strong>Stream › + New announcement</strong>: tick several classes to post once to all of them. Pin important posts.</li>\n        <li><strong>Materials › + Add material</strong>: a link or a file under a week or topic. <strong>Hide</strong> keeps a deck as a draft.</li><li>Save space: post big decks as links.</li></ul>")}\n      ${s("3. Assignments (work students turn in)","<ul><li><strong>Assignments › + New assignment</strong>: due date, points, what students can submit, late policy, and which classes. It adds a column to the gradebook.</li>\n        <li>Tap a student to grade. <strong>Save</strong> keeps the score private; <strong>Save &amp; return</strong> shows it to the student. <strong>Return all</strong> returns every saved score.</li>\n        <li>For paper work, open a student and enter a score even if they turned in nothing online.</li></ul>")}\n      ${s("4. Gradebook","<ul><li><strong>Setup</strong>: categories and weights, and the transmutation table (Math 10 and the standard table are built in). <strong>Also apply this setup to other classes</strong> copies it.</li>\n        <li><strong>+ Add item</strong> for exams and quizzes (no submission needed). Type scores in the grid; <strong>ex</strong> excuses a student; blank leaves it out.</li>\n        <li><strong>Import scores</strong>: TsekMate's <em>Scores CSV</em> (matched by class no. and section) or any sheet with UP emails.</li>\n        <li><strong>Release</strong>: 🔒 items are hidden; <strong>Release all</strong> shows them. The <strong>class standing</strong> switch shows students their standing and transmuted grade.</li>\n        <li><strong>Class standing</strong> counts only categories with scores. For a lab-only class, weights can add to less than 100%.</li>\n        <li><strong>Extra credit</strong>: in <strong>+ Add item</strong>, choose <em>Extra credit in a category</em> (points added without raising the total) or <em>on the overall standing</em> (the score is % points, e.g. 2 = +2%). Students without it lose nothing; leave them blank.</li>\n        <li>Tap a student's name for their breakdown and a <strong>final grade override</strong> (INC, DRP…). <strong>Export</strong> gives Excel or CSV.</li></ul>")}\n      ${s("5. Settings, backup and upkeep","<ul><li><strong>Settings</strong> (your photo menu): your name and photo, <strong>storage used</strong>, and <strong>Download backup</strong>. Back up at midterms and at the end of the term.</li>\n        <li>The keep-alive on GitHub pings the database every 3 days so it doesn't pause over breaks.</li><li>Updates: upload the new files from Desktop › Mate Apps › KlasMate (f. UPgrade) › public to GitHub (never config.js); the version number at the bottom tells you which version is live.</li></ul>")}`;r(`<a href="${"teacher"===e?"#/settings":"#/"}" class="small">← Back</a>\n      ${t?`<nav class="tabs"><a class="tab ${"teacher"!==e?"active":""}" href="#/help/student">Student guide</a><a class="tab ${"teacher"===e?"active":""}" href="#/help/teacher">Teacher guide</a></nav>`:""}\n      ${"teacher"===e?n:a}`)}(e[1]):q():r(`<div style="margin-top:12vh">${p(new Error("offline"))}</div>\n        <p class="muted small center-text">Your classes, grades and files stay safely online and are not stored on this phone.</p>`)}window.addEventListener("hashchange",Qe),s.auth.onAuthStateChange((e,t)=>{const s=o.session&&o.session.user.id,a=t&&t.user.id;o.session=t,"INITIAL_SESSION"!==e&&s===a||(o.profile=null,o.access=null,setTimeout(Qe,0))});let et=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault(),et=e});const tt=document.getElementById("check-update");tt&&tt.addEventListener("click",()=>async function(t){const s=e;if(!navigator.onLine)return d("You are offline. Connect to the internet, then check again.");t.disabled=!0,t.textContent="Checking…";try{const e=await fetch("version.json?check="+Date.now(),{cache:"no-store"}),a=e.ok?(await e.json()||{}).version:null;if(!a)throw new Error("no version");if(a===s)return t.disabled=!1,t.textContent="Check for updates",d("You have the latest version (v"+s+").");if(t.textContent="Updating to v"+a+"…",d("Updating to v"+a+"…"),"caches"in window)for(const e of await caches.keys())e.startsWith("upgrade-")&&await caches.delete(e);if("serviceWorker"in navigator)for(const e of await navigator.serviceWorker.getRegistrations())await e.unregister();await Promise.all(["./","index.html"].map(e=>fetch(e,{cache:"reload"}).catch(()=>null))),location.reload()}catch(e){t.disabled=!1,t.textContent="Check for updates",d("Could not check right now. Try again in a minute.")}}(tt)),"serviceWorker"in navigator&&window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}();
+/* KlasMate — class portal. © 2026 John Justin C. Mesias. All rights reserved. */
+(function () {
+  'use strict';
+
+  const APP_VERSION = '__APP_VERSION__';   // filled in by build.mjs from config.js (source copy only)
+  const CFG = window.UPGRADE_CONFIG;
+  const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
+    auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const $app = document.getElementById('app');
+  const $topbar = document.getElementById('topbar');
+  const $topRight = document.getElementById('topbar-right');
+  const state = { session: null, profile: null, authError: null, access: null, preview: null };
+  // Student view: a teacher previews a class the way a student sees it (read-only; nothing new is fetched
+  // that the teacher can't already see). state.preview = { classId, rosterId (or null = new student), name }
+  // Help line for students (My grades and returned work). Set MESSENGER to your m.me link.
+  const CONTACT = { messenger: 'https://m.me/ijustinjoylife', booking: 'https://cv.justinmesias.com/book.html' };
+  function contactHtml() {
+    const m = /^https:\/\//.test(CONTACT.messenger) ? `<a href="${esc(CONTACT.messenger)}" target="_blank" rel="noopener">message me on Messenger</a>` : 'message me on Messenger';
+    return `<div class="card contact-card small">💬 <strong>Got questions or concerns with your scores or grade?</strong><br>
+      Feel free to ${m} or <a href="${esc(CONTACT.booking)}" target="_blank" rel="noopener">book a consultation here</a>.</div>`;
+  }
+  const asTeacher = () => !!(state.profile && state.profile.is_teacher && !state.preview);
+
+  // ---------- small helpers ----------
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const h = (html) => {
+    $app.innerHTML = html; hideSplash();
+    if (state.profile && state.profile.is_teacher) {
+      if (dbCheck) showDbBanner();
+      else if (!dbCheckStarted) {   // check once, after the screen has loaded, so it never slows it down
+        dbCheckStarted = true;
+        setTimeout(() => checkDatabase().then((r) => { if (!r) dbCheckStarted = false; showDbBanner(); }), 2500);
+      }
+    }
+  };
+  function hideSplash() {
+    const sp = document.getElementById('splash'); if (!sp || sp.classList.contains('gone')) return;
+    sp.classList.add('gone'); setTimeout(() => sp.remove(), 300);
+  }
+  function toast(msg, ms = 2800) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, ms);
+  }
+  const OFFLINE_MSG = "You're offline or the connection dropped. Check your internet, then try again.";
+  const isNetErr = (m) => /failed to fetch|networkerror|load failed|network request failed|fetch failed|err_internet|timed? ?out/i.test(m);
+  function friendlyError(e) {
+    const m = (e && (e.message || e.error_description || e)) + '';
+    if (!navigator.onLine || isNetErr(m)) return OFFLINE_MSG;
+    if (/only @up\.edu\.ph|Database error saving new user/i.test(m))
+      return 'KlasMate only accepts UP accounts. Please sign in with your @up.edu.ph email.';
+    if (/join code is not valid/i.test(m)) return 'That join code is not valid, or joining is closed for that class.';
+    if (/JWT|session/i.test(m)) return 'Your session expired. Please sign in again.';
+    return m.replace(/^.*?:\s*/, '') || 'Something went wrong. Please try again.';
+  }
+  // Error message with a "Try again" button (reloads the current screen).
+  function errorBox(e) {
+    const offline = friendlyError(e) === OFFLINE_MSG;
+    return `<div class="alert ${offline ? 'info' : 'bad'} errbox"><div>${offline ? '📡 ' : ''}${esc(friendlyError(e))}</div>
+      <button class="btn small" data-retry>Try again</button></div>`;
+  }
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-retry]')) route(); });
+
+  // Offline banner: appears when the connection drops, disappears (and reloads) when it returns.
+  function offlineBanner(show) {
+    let b = document.getElementById('offline-bar');
+    if (show && !b) {
+      b = document.createElement('div'); b.id = 'offline-bar'; b.className = 'offline-bar'; b.setAttribute('role', 'status');
+      b.innerHTML = "📡 You're offline. KlasMate needs the internet to load classes and save work.";
+      document.body.prepend(b);
+    } else if (!show && b) b.remove();
+  }
+  window.addEventListener('offline', () => offlineBanner(true));
+  window.addEventListener('online', () => { offlineBanner(false); toast('Back online'); route(); });
+  if (!navigator.onLine) offlineBanner(true);
+
+  function busy(btn, on, label) {
+    if (!btn) return;
+    if (on) { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.innerHTML = label || 'Please wait…'; }
+    else { btn.disabled = false; if (btn.dataset.label) btn.innerHTML = btn.dataset.label; }
+  }
+  const initials = (name) => (name || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  function avatarHtml(p) {
+    if (p && p.photo_url) return `<img class="avatar" src="${esc(p.photo_url)}" alt="" referrerpolicy="no-referrer">`;
+    return `<span class="avatar" style="display:inline-grid;place-items:center;color:#fff;font-weight:700">${esc(initials(p && p.full_name))}</span>`;
+  }
+
+  // ---------- sign-in errors coming back from Google/Supabase ----------
+  (function readAuthError() {
+    const q = new URLSearchParams(location.search);
+    const hq = new URLSearchParams(location.hash.replace(/^#\/?/, '').split('?').pop());
+    const err = q.get('error_description') || hq.get('error_description');
+    if (err) {
+      state.authError = friendlyError(decodeURIComponent(err.replace(/\+/g, ' ')));
+      history.replaceState(null, '', location.pathname);
+    }
+  })();
+
+  // ---------- top bar ----------
+  function renderTopbar() {
+    if (!state.profile) { $topbar.hidden = true; return; }
+    $topbar.hidden = false;
+    $topRight.innerHTML = `
+      ${state.profile.is_teacher ? '<span class="pill" style="background:#ffffff26;color:#fff">Teacher</span>' : ''}
+      <button class="avatar-btn" id="me-btn" aria-label="Account menu">${avatarHtml(state.profile)}${pendingCount() ? `<span class="badge-dot">${pendingCount()}</span>` : ''}</button>`;
+    document.getElementById('me-btn').onclick = toggleMenu;
+  }
+  function toggleMenu() {
+    const open = document.getElementById('me-menu');
+    if (open) { open.remove(); return; }
+    const m = document.createElement('div');
+    m.className = 'menu'; m.id = 'me-menu';
+    m.innerHTML = `
+      <div class="who"><strong>${esc(state.profile.full_name || '')}</strong><br><span class="muted small">${esc(state.profile.email)}</span></div>
+      <a href="#/">My classes</a>
+      ${isAdmin() ? `<a href="#/admin">Teachers and storage${pendingCount() ? ` <span class="pill bad">${pendingCount()} waiting</span>` : ''}</a>` : ''}
+      <a href="#/settings">Settings${state.profile.is_teacher ? ', storage and backup' : ''}</a>
+      <a href="#/help/${state.profile.is_teacher ? 'teacher' : 'student'}">Help</a>
+      <button id="install-btn" ${deferredInstall ? '' : 'hidden'}>Install KlasMate on this device</button>
+      <button id="signout-btn">Sign out</button>
+      <div class="muted tiny" style="padding:6px 10px">Version ${esc(APP_VERSION)}</div>`;
+    document.body.appendChild(m);
+    document.getElementById('signout-btn').onclick = signOut;
+    const ib = document.getElementById('install-btn');
+    if (ib) ib.onclick = async () => { m.remove(); deferredInstall.prompt(); deferredInstall = null; };
+    setTimeout(() => document.addEventListener('click', function close(e) {
+      if (!m.contains(e.target) && e.target.closest('#me-btn') === null) { m.remove(); document.removeEventListener('click', close); }
+    }), 0);
+  }
+
+  // ---------- auth ----------
+  async function signIn() {
+    if (!navigator.onLine) return toast(OFFLINE_MSG);
+    const btn = document.getElementById('google-btn');
+    busy(btn, true, 'Opening Google…');
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: location.origin + location.pathname,
+        queryParams: { hd: CFG.allowedDomain, prompt: 'select_account' }
+      }
+    });
+    if (error) { busy(btn, false); toast(friendlyError(error)); }
+  }
+  async function signOut() {
+    dbCheck = null; dbCheckStarted = false;
+    try { localStorage.removeItem(PKEY); } catch (e) { /* ignore */ }
+    await sb.auth.signOut();
+    state.session = null; state.profile = null; state.access = null;
+    document.getElementById('me-menu')?.remove();
+    location.hash = '#/';
+    route();
+  }
+  const PKEY = 'upgrade.profile';
+  async function loadProfile() {
+    const { data, error } = await sb.from('profiles').select('*').eq('id', state.session.user.id).maybeSingle();
+    if (error) throw error;
+    state.profile = data;
+    try { data ? localStorage.setItem(PKEY, JSON.stringify(data)) : localStorage.removeItem(PKEY); } catch (e) { /* private mode */ }
+  }
+  // ---------- teacher approval (08_teacher_approval.sql) ----------
+  // Before that SQL is run, km_my_access doesn't exist: KlasMate then works exactly as before
+  // (teacher = profiles.is_teacher, no request button, no admin page), so nobody is locked out.
+  async function loadAccess() {
+    const { data, error } = await sb.rpc('km_my_access');
+    state.access = error || !data ? { legacy: true } : data;
+    return state.access;
+  }
+  const isAdmin = () => !!(state.access && state.access.is_admin);
+  const pendingCount = () => (isAdmin() && +state.access.pending) || 0;
+  function cachedProfile() {
+    try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); return p && state.session && p.id === state.session.user.id ? p : null; }
+    catch (e) { return null; }
+  }
+
+  function viewSignIn() {
+    renderTopbar();
+    const g = `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    h(`
+      <section class="landing">
+        <div class="hero">
+          <img class="logo" src="icons/icon-192.png?v=10" alt="">
+          <h1><span style="color:var(--maroon)">Klas</span>Mate</h1>
+          <p class="tag">Your UP class portal for grades, announcements, decks and assignments, all in one place.</p>
+          ${state.authError ? `<div class="alert bad">${esc(state.authError)}</div>` : ''}
+          <button class="btn gbtn block big" id="google-btn">${g} Sign in with your UP Google account</button>
+          <p class="muted small">Only <strong>@up.edu.ph</strong> accounts can sign in. <a href="privacy.html">Privacy</a></p>
+        </div>
+        <div class="features">
+          <div class="feat"><span>📣</span><div><strong>Announcements</strong><br><span class="muted small">Class news from your teacher, pinned and in one feed.</span></div></div>
+          <div class="feat"><span>📚</span><div><strong>Decks and materials</strong><br><span class="muted small">Slides and handouts, sorted by week or topic.</span></div></div>
+          <div class="feat"><span>📝</span><div><strong>Assignments</strong><br><span class="muted small">See what's due, turn in photos, PDFs or typed answers, and get feedback.</span></div></div>
+          <div class="feat"><span>📊</span><div><strong>My grades</strong><br><span class="muted small">Your released scores and class standing, transmuted to the UP scale.</span></div></div>
+        </div>
+        <div class="card privacy"><strong>🔒 Your grades are private.</strong>
+          <p class="small" style="margin:6px 0 0">Each student sees only their own scores and submissions. This is enforced by the database itself, in line with the Data Privacy Act of 2012.</p></div>
+        ${installed ? '' : `<div class="card"><strong>📲 Put KlasMate on your phone</strong>
+          <p class="small" style="margin:6px 0 0">${isIOS
+            ? 'In <strong>Safari</strong>, tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>.'
+            : 'In <strong>Chrome</strong> (or Brave), tap <strong>⋮</strong>, then <strong>Add to Home screen</strong> or <strong>Install app</strong>.'} It opens like an app, without the browser bars.</p></div>`}
+        <p class="muted small center-text">Made for UP Manila classes by John Justin C. Mesias, DPSM.</p>
+      </section>`);
+    document.getElementById('google-btn').onclick = signIn;
+  }
+
+  // ---------- dashboards ----------
+  async function viewHome() {
+    myClassesCache = null;
+    h('<div class="center muted">Loading your classes…</div>');
+    return state.profile.is_teacher ? teacherHome() : studentHome();
+  }
+
+  async function teacherHome() {
+    const { data: classes, error } = await sb.from('classes')
+      .select('id, course, section, archived, created_at, terms(name)')
+      .order('created_at', { ascending: false });
+    if (error) return h(`${errorBox(error)}`);
+    const active = classes.filter((c) => !c.archived);
+    const archived = classes.filter((c) => c.archived);
+    const first = esc((state.profile.full_name || '').split(' ')[0]);
+    h(`
+      <div class="row spread home-head">
+        <div><h1>Hi, ${first || 'Teacher'}</h1><div class="muted small">Your classes</div></div>
+        <button class="btn primary" id="new-class">+ New class</button>
+      </div>
+      <div class="cgrid">
+        ${active.length ? active.map((c) => `
+          <a class="ccard" href="#/class/${c.id}">
+            <div class="ccard-title">${esc(c.course)} – ${esc(c.section)}</div>
+            <div class="ccard-sub">${esc(c.terms ? c.terms.name : 'No term set')}</div>
+          </a>`).join('') : `<div class="empty span2">No classes yet. Tap <strong>+ New class</strong> to make your first one.</div>`}
+      </div>
+      ${archived.length ? `<details style="margin-top:12px"><summary class="muted small">Archived classes (${archived.length})</summary>
+        <div class="cgrid" style="margin-top:8px">${archived.map((c) => `<a class="ccard" href="#/class/${c.id}/settings">
+          <div class="ccard-title">${esc(c.course)} – ${esc(c.section)}</div><div class="ccard-sub">${esc(c.terms ? c.terms.name : '')}</div></a>`).join('')}</div>
+      </details>` : ''}
+      <dialog id="class-dlg">
+        <form method="dialog" id="class-form">
+          <h2 style="margin-top:0">New class</h2>
+          <div class="grid2">
+            <div class="field"><label for="f-course">Course</label><input id="f-course" type="text" value="Math 10" required></div>
+            <div class="field"><label for="f-section">Section</label><input id="f-section" type="text" placeholder="e.g. TFC1" required></div>
+          </div>
+          <div class="field"><label for="f-desc">Short description (optional)</label><input id="f-desc" type="text" placeholder="e.g. Mathematics in the Modern World"></div>
+          <div class="row" style="justify-content:flex-end">
+            <button class="btn" value="cancel" formnovalidate>Cancel</button>
+            <button class="btn primary" id="save-class" value="ok">Create class</button>
+          </div>
+        </form>
+      </dialog>`);
+    const dlg = document.getElementById('class-dlg');
+    document.getElementById('new-class').onclick = () => dlg.showModal();
+    document.getElementById('class-form').addEventListener('submit', async (e) => {
+      if (e.submitter && e.submitter.value === 'cancel') return;
+      e.preventDefault();
+      const btn = document.getElementById('save-class');
+      busy(btn, true, 'Creating…');
+      const { data, error } = await sb.from('classes').insert({
+        course: document.getElementById('f-course').value.trim(),
+        section: document.getElementById('f-section').value.trim(),
+        description: document.getElementById('f-desc').value.trim() || null
+      }).select('id').single();
+      busy(btn, false);
+      if (error) return toast(friendlyError(error));
+      dlg.close(); toast('Class created');
+      location.hash = '#/class/' + data.id;
+    });
+  }
+
+  async function studentHome() {
+    const [{ data: rows, error }, , latest, dueSoon] = await Promise.all([
+      sb.from('roster').select('status, class_no, classes(id, course, section, description)').neq('status', 'dropped'),
+      state.access ? null : loadAccess().catch(() => null),
+      latestAnnouncementsHtml().catch(() => ''),
+      upcomingHtml().catch(() => '')
+    ]);
+    if (error) return h(`${errorBox(error)}`);
+    const enrolled = rows.filter((r) => r.status === 'active' && r.classes);
+    const pending = rows.filter((r) => r.status === 'pending' && r.classes);
+    const first = esc((state.profile.full_name || '').split(' ')[0]);
+    h(`
+      <h1>Hi, ${first || 'there'}</h1>
+      <div class="muted small">Your classes</div>
+      <div class="cgrid">
+        ${enrolled.length ? enrolled.map((r) => `
+          <a class="ccard" href="#/class/${r.classes.id}">
+            <div class="ccard-title">${esc(r.classes.course)} – ${esc(r.classes.section)}</div>
+            <div class="ccard-sub">${r.class_no ? 'Class no. ' + esc(r.class_no) : esc(r.classes.description || '')}</div>
+          </a>`).join('') : `<div class="empty span2">You're not in any class yet.<br>If your teacher uploaded the class list, it will appear here automatically. Otherwise, use a join code below.</div>`}
+        ${pending.map((r) => `
+          <div class="ccard pending">
+            <div class="ccard-title">${esc(r.classes.course)} – ${esc(r.classes.section)}</div>
+            <div class="ccard-sub"><span class="pill warn">Pending</span> Waiting for approval</div></div>`).join('')}
+      </div>
+      ${dueSoon}
+      ${latest}
+      <h2>Join a class</h2>
+      <form class="card row" id="join-form">
+        <input id="join-code" type="text" placeholder="Join code, e.g. 7F3K2A" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:160px" required>
+        <button class="btn primary" id="join-btn">Request to join</button>
+      </form>
+      ${teachAccessHtml()}`);
+    wireTeachAccess();
+    document.getElementById('join-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('join-btn');
+      busy(btn, true, 'Sending…');
+      const { data, error } = await sb.rpc('request_join', { p_code: document.getElementById('join-code').value });
+      busy(btn, false);
+      if (error) return toast(friendlyError(error));
+      toast('Request sent to ' + data + '. Wait for your teacher to approve.');
+      studentHome();
+    });
+  }
+
+  function teachAccessHtml() {
+    const a = state.access;
+    if (!a || a.legacy || a.is_teacher) return '';
+    if (a.request === 'pending') return `<div class="card small muted" style="margin-top:16px">Your request to teach on KlasMate is waiting for approval. You'll see <strong>+ New class</strong> here once it's approved.</div>`;
+    if (a.request === 'declined' || a.request === 'removed') return `<div class="card small" style="margin-top:16px">Your teacher access isn't active. For questions, message the KlasMate admin.
+      <div style="margin-top:8px"><button class="btn small" id="teach-req">Ask again</button></div></div>`;
+    return `<details class="card teach-req" style="margin-top:16px"><summary class="small">Teaching a class? <strong>Request access to teach</strong></summary>
+      <p class="small" style="margin:8px 0">Faculty can use KlasMate for their own classes. Send a request; you can create classes once it's approved.</p>
+      <button class="btn small primary" id="teach-req">Request access to teach</button></details>`;
+  }
+  function wireTeachAccess() {
+    const b = document.getElementById('teach-req'); if (!b) return;
+    b.onclick = async () => {
+      busy(b, true, 'Sending…');
+      const { error } = await sb.rpc('km_request_teacher');
+      if (error) { busy(b, false); return toast(friendlyError(error)); }
+      toast('Request sent. You can create classes once it is approved.');
+      await loadAccess(); viewHome();
+    };
+  }
+
+  // ---------- class page (tabs fill in over the next stages) ----------
+  async function viewClass(id, tab) {
+    h('<div class="center muted">Loading class…</div>');
+    const { data: c, error } = await sb.from('classes').select('*').eq('id', id).maybeSingle();
+    if (error) return h(`${errorBox(error)}`);
+    if (!c) return h(`<div class="empty">This class isn't available to you.<br><a href="#/">Back to my classes</a></div>`);
+    const realTeacher = state.profile.is_teacher;
+    const pv = state.preview;
+    const teacher = asTeacher();
+    const tabs = teacher
+      ? [['stream', 'Stream'], ['materials', 'Materials'], ['work', 'Assignments'], ['grades', 'Gradebook'], ['people', 'People'], ['settings', 'Settings']]
+      : [['stream', 'Stream'], ['materials', 'Materials'], ['work', 'Assignments'], ['grades', 'My grades']];
+    const [tabKey, subId] = String(tab || 'stream').split('/');
+    tab = tabKey;
+    h(`
+      <a href="#/" class="small">← My classes</a>
+      ${pv ? `<div class="pv-bar" role="status"><span>👁 <strong>Student view</strong> · ${esc(pv.name)}</span>
+        <span class="row" style="gap:6px"><button class="btn small" id="pv-change">Change</button><button class="btn small" id="pv-exit">Exit</button></span></div>` : ''}
+      <div class="row spread" style="align-items:flex-start;gap:8px"><h1 style="flex:1;min-width:0">${esc(c.course)} – ${esc(c.section)}</h1>
+        ${teacher ? '<button class="btn small ghost" id="pv-open" style="margin-top:14px;white-space:nowrap">👁 Student view</button>' : ''}</div>
+      ${c.description ? `<div class="muted">${esc(c.description)}</div>` : ''}
+      <nav class="tabs">${tabs.map(([k, label]) =>
+        `<a class="tab ${k === tab ? 'active' : ''}" href="#/class/${c.id}/${k}">${label}</a>`).join('')}</nav>
+      <div id="tab-body"></div>`);
+    document.querySelector('.tab.active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    const body = document.getElementById('tab-body');
+    if (realTeacher) {
+      const ob = document.getElementById('pv-open') || document.getElementById('pv-change');
+      if (ob) ob.onclick = () => previewDialog(c, tab === 'settings' || tab === 'people' ? 'stream' : tab);
+      const ex = document.getElementById('pv-exit');
+      if (ex) ex.onclick = () => { state.preview = null; toast('Back to teacher view'); viewClass(c.id, tab === 'grades' ? 'grades' : tab + (subId ? '/' + subId : '')); };
+      if (pv && (tab === 'settings' || tab === 'people')) { location.hash = `#/class/${c.id}/stream`; return; }
+    }
+    if (teacher && tab === 'settings') return classSettings(c, body);
+    if (teacher && tab === 'people') return classPeople(c, body);
+    if (tab === 'stream') return classStream(c, body);
+    if (tab === 'materials') return classMaterials(c, body);
+    if (tab === 'work') return subId ? viewAssignment(c, subId, body) : classWork(c, body);
+    $app.classList.toggle('wide', teacher && tab === 'grades');
+    if (tab === 'grades') return teacher ? classGradebook(c, body) : myGrades(c, body);
+    body.innerHTML = '<div class="empty">Page not found.</div>';
+  }
+
+  // Pick whose view to preview: a student on the class list, or a new student with no scores.
+  async function previewDialog(c, tab) {
+    let dlg = document.getElementById('pv-dlg');
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'pv-dlg'; document.body.appendChild(dlg); }
+    dlg.innerHTML = '<div class="muted">Loading class list…</div>'; dlg.showModal();
+    const { data, error } = await sb.from('roster').select('id, class_no, surname, first_name, email')
+      .eq('class_id', c.id).eq('status', 'active').order('class_no', { nullsFirst: false }).order('surname');
+    if (error) { dlg.innerHTML = errorBox(error) + '<div class="row" style="justify-content:flex-end"><button class="btn" id="pv-x">Close</button></div>'; document.getElementById('pv-x').onclick = () => dlg.close(); return; }
+    const cur = state.preview ? state.preview.rosterId || '' : '';
+    dlg.innerHTML = `<form method="dialog" id="pv-form">
+      <h2 style="margin-top:0">👁 Student view</h2>
+      <p class="small muted">See this class exactly as a student does: only published posts, materials and assignments, and only released scores. It's read-only, so nothing is turned in or changed, and the student isn't told.</p>
+      <div class="field"><label for="pv-who">View as</label><select id="pv-who">
+        <option value="">A new student (no scores yet)</option>
+        ${(data || []).map((r) => `<option value="${r.id}" ${r.id === cur ? 'selected' : ''}>${r.class_no !== null && r.class_no !== undefined ? esc(r.class_no) + '. ' : ''}${esc(fullName(r))}</option>`).join('')}
+      </select></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">View</button></div></form>`;
+    document.getElementById('pv-form').addEventListener('submit', (e) => {
+      if (e.submitter && e.submitter.value === 'cancel') return;
+      e.preventDefault();
+      const id = document.getElementById('pv-who').value;
+      const r = (data || []).find((x) => x.id === id);
+      state.preview = { classId: c.id, rosterId: r ? r.id : null, name: r ? fullName(r) : 'A new student (no scores yet)' };
+      dlg.close();
+      const target = `#/class/${c.id}/${tab || 'stream'}`;
+      if (location.hash === target) viewClass(c.id, tab || 'stream'); else location.hash = target;
+    });
+  }
+
+  // =================================================================
+  // CLASS LIST (People tab, teacher only)
+  // =================================================================
+  const UP_EMAIL = new RegExp('@' + CFG.allowedDomain.replace(/\./g, '\\.') + '$', 'i');
+  const fullName = (r) => [r.surname, r.first_name].filter(Boolean).join(', ') || r.email;
+
+  async function classPeople(c, body) {
+    body.innerHTML = '<div class="muted loading">Loading class list…</div>';
+    const { data: rows, error } = await sb.from('roster')
+      .select('id, class_no, student_no, surname, first_name, email, user_id, status')
+      .eq('class_id', c.id)
+      .order('class_no', { ascending: true, nullsFirst: false })
+      .order('surname', { ascending: true });
+    if (!body.isConnected) return;   // user already moved to another screen
+    if (error) { body.innerHTML = `${errorBox(error)}`; return; }
+    const pending = rows.filter((r) => r.status === 'pending');
+    const active = rows.filter((r) => r.status === 'active');
+    const dropped = rows.filter((r) => r.status === 'dropped');
+    const signedIn = active.filter((r) => r.user_id).length;
+
+    body.innerHTML = `
+      ${pending.length ? `
+        <div class="card" style="border-color:#f0c98a">
+          <div class="card-title">Join requests (${pending.length})</div>
+          ${pending.map((r) => `
+            <div class="row spread line" data-id="${r.id}">
+              <div><strong>${esc(fullName(r))}</strong><div class="muted small">${esc(r.email)}</div></div>
+              <div class="row">
+                <button class="btn small primary" data-act="approve">Approve</button>
+                <button class="btn small" data-act="decline">Decline</button>
+              </div>
+            </div>`).join('')}
+        </div>` : ''}
+      <div class="row spread" style="margin-bottom:10px">
+        <div><strong>${active.length}</strong> student${active.length === 1 ? '' : 's'}
+          <span class="muted small">· ${signedIn} signed in so far</span></div>
+        <div class="row">
+          <button class="btn small primary" id="upload-btn">Upload class list</button>
+          <button class="btn small" id="add-btn">+ Add one</button>
+          ${rows.length ? '<button class="btn small" id="export-btn">Download</button>' : ''}
+        </div>
+      </div>
+      <input type="file" id="list-file" accept=".pdf,.csv,.xlsx,.xls,.txt,application/pdf,text/csv" hidden>
+      <div id="import-area"></div>
+      ${active.length ? `
+        <div class="table-wrap"><table class="tbl">
+          <thead><tr><th>No.</th><th>Name</th><th class="hide-sm">UP email</th><th>Status</th><th></th></tr></thead>
+          <tbody>${active.map((r) => rosterRow(r)).join('')}</tbody>
+        </table></div>` : `<div class="empty">No students yet.<br>Upload your class list (the ISKOLAR PDF, or CSV/Excel), add students one by one, or share the join code from Settings.</div>`}
+      ${dropped.length ? `
+        <details style="margin-top:16px"><summary class="muted">Dropped (${dropped.length})</summary>
+          <div class="table-wrap"><table class="tbl"><tbody>${dropped.map((r) => rosterRow(r, true)).join('')}</tbody></table></div>
+        </details>` : ''}
+      <dialog id="stu-dlg"></dialog>`;
+
+    // --- actions on rows ---
+    body.querySelectorAll('[data-act]').forEach((b) => b.onclick = async () => {
+      const id = b.closest('[data-id]').dataset.id;
+      const r = rows.find((x) => x.id === id);
+      const act = b.dataset.act;
+      let res;
+      if (act === 'approve') res = await sb.from('roster').update({ status: 'active' }).eq('id', id);
+      else if (act === 'decline') {
+        if (!confirm(`Decline ${fullName(r)}'s request?`)) return;
+        res = await sb.from('roster').delete().eq('id', id);
+      } else if (act === 'drop') {
+        if (!confirm(`Drop ${fullName(r)}? They will lose access to this class. Their scores are kept and you can restore them later.`)) return;
+        res = await sb.from('roster').update({ status: 'dropped' }).eq('id', id);
+      } else if (act === 'restore') res = await sb.from('roster').update({ status: 'active' }).eq('id', id);
+      else if (act === 'delete') {
+        if (!confirm(`Permanently delete ${fullName(r)} from this class, including all their scores and submissions? This cannot be undone.`)) return;
+        res = await sb.from('roster').delete().eq('id', id);
+      } else if (act === 'edit') return studentDialog(c, r, () => classPeople(c, body));
+      if (res && res.error) return toast(friendlyError(res.error));
+      toast({ approve: 'Approved', decline: 'Request declined', drop: 'Student dropped', restore: 'Student restored', delete: 'Student deleted' }[act]);
+      classPeople(c, body);
+    });
+
+    document.getElementById('add-btn').onclick = () => studentDialog(c, null, () => classPeople(c, body));
+    const file = document.getElementById('list-file');
+    document.getElementById('upload-btn').onclick = () => file.click();
+    file.onchange = () => { if (file.files[0]) importPreview(c, file.files[0], rows, body); file.value = ''; };
+    const ex = document.getElementById('export-btn');
+    if (ex) ex.onclick = () => downloadCsv(`${c.course} ${c.section} class list.csv`,
+      [['Class no.', 'Student no.', 'Surname', 'First name', 'UP email', 'Status', 'Signed in']]
+        .concat(rows.map((r) => [r.class_no ?? '', r.student_no ?? '', r.surname, r.first_name, r.email, r.status, r.user_id ? 'yes' : 'no'])));
+  }
+
+  function rosterRow(r, dropped) {
+    return `<tr data-id="${r.id}">
+      <td>${esc(r.class_no ?? '')}</td>
+      <td><strong>${esc(r.surname)}</strong>${r.first_name ? ', ' + esc(r.first_name) : ''}<div class="muted small show-sm">${esc(r.email)}</div></td>
+      <td class="hide-sm small">${esc(r.email)}</td>
+      <td>${dropped ? '<span class="pill">Dropped</span>' : r.user_id ? '<span class="pill ok">Signed in</span>' : '<span class="pill">Not yet</span>'}</td>
+      <td class="actions">${dropped
+        ? '<button class="btn small ghost" data-act="restore">Restore</button><button class="btn small ghost" data-act="delete" style="color:var(--bad)">Delete</button>'
+        : '<button class="btn small ghost" data-act="edit">Edit</button><button class="btn small ghost" data-act="drop">Drop</button>'}</td>
+    </tr>`;
+  }
+
+  function studentDialog(c, r, done) {
+    const dlg = document.getElementById('stu-dlg');
+    dlg.innerHTML = `
+      <form method="dialog" id="stu-form">
+        <h2 style="margin-top:0">${r ? 'Edit student' : 'Add a student'}</h2>
+        <div class="grid2">
+          <div class="field"><label for="s-no">Class no.</label><input id="s-no" type="text" inputmode="numeric" value="${esc(r ? r.class_no ?? '' : '')}"></div>
+          <div class="field"><label for="s-email">UP email</label><input id="s-email" type="email" value="${esc(r ? r.email : '')}" placeholder="name@up.edu.ph" required></div>
+          <div class="field"><label for="s-sur">Surname</label><input id="s-sur" type="text" value="${esc(r ? r.surname : '')}" required></div>
+          <div class="field"><label for="s-first">First name</label><input id="s-first" type="text" value="${esc(r ? r.first_name : '')}"></div>
+        </div>
+        <div class="row" style="justify-content:flex-end">
+          <button class="btn" value="cancel" formnovalidate>Cancel</button>
+          <button class="btn primary" id="s-save" value="ok">${r ? 'Save' : 'Add student'}</button>
+        </div>
+      </form>`;
+    dlg.showModal();
+    document.getElementById('stu-form').addEventListener('submit', async (e) => {
+      if (e.submitter && e.submitter.value === 'cancel') return;
+      e.preventDefault();
+      const email = document.getElementById('s-email').value.trim().toLowerCase();
+      if (!UP_EMAIL.test(email)) return toast('Please use the student\'s @' + CFG.allowedDomain + ' email.');
+      const noTxt = document.getElementById('s-no').value.trim();
+      const rec = {
+        class_no: noTxt === '' ? null : parseInt(noTxt, 10),
+        surname: document.getElementById('s-sur').value.trim(),
+        first_name: document.getElementById('s-first').value.trim(),
+        email
+      };
+      const btn = document.getElementById('s-save'); busy(btn, true, 'Saving…');
+      const { error } = r
+        ? await sb.from('roster').update(rec).eq('id', r.id)
+        : await sb.from('roster').insert({ ...rec, class_id: c.id, status: 'active' });
+      busy(btn, false);
+      if (error) return toast(/duplicate|unique/i.test(error.message) ? 'That email is already in this class.' : friendlyError(error));
+      dlg.close(); toast(r ? 'Saved' : 'Student added'); done();
+    });
+  }
+
+  // ---------- reading a class list file ----------
+  function parseDelimited(text) {
+    text = text.replace(/^﻿/, '');
+    const first = text.split(/\r?\n/)[0] || '';
+    const counts = { ',': (first.match(/,/g) || []).length, '\t': (first.match(/\t/g) || []).length, ';': (first.match(/;/g) || []).length };
+    const d = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+    const rows = []; let row = [], f = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === d) { row.push(f); f = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+      else f += ch;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    return rows.filter((r) => r.some((x) => String(x).trim() !== ''));
+  }
+
+  let xlsxLoading = null;
+  function loadXlsx() {
+    if (window.XLSX) return Promise.resolve();
+    xlsxLoading = xlsxLoading || new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+      s.onload = res; s.onerror = () => rej(new Error('Could not load the Excel reader. Check your internet, or save the file as CSV.'));
+      document.head.appendChild(s);
+    });
+    return xlsxLoading;
+  }
+
+  async function readTable(file) {
+    if (/\.(xlsx|xls)$/i.test(file.name)) {
+      await loadXlsx();
+      const wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      return window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
+        .filter((r) => r.some((x) => String(x).trim() !== ''));
+    }
+    return parseDelimited(await file.text());
+  }
+
+  // Turn raw rows into students. Works with or without a header row.
+  function rowsToStudents(rows) {
+    const norm = (s) => String(s ?? '').trim();
+    const isHeader = (r) => r.some((x) => /mail/i.test(x)) || r.some((x) => /surname|last\s*name/i.test(x));
+    const hIdx = rows.slice(0, 6).findIndex(isHeader);
+    let col = {}, data;
+    if (hIdx >= 0) {
+      const H = rows[hIdx].map((x) => norm(x).toLowerCase());
+      const find = (re) => H.findIndex((x) => re.test(x));
+      col = {
+        no: find(/^(class\s*)?(no\.?|number|#)$|class\s*no|^cn$/),
+        sur: find(/surname|last\s*name|family/),
+        first: find(/first|given/),
+        name: find(/^(full\s*)?name$|student\s*name/),
+        email: find(/mail/),
+        sn: find(/student\s*(no|num)|^id\s*(no|number)?$/)
+      };
+      data = rows.slice(hIdx + 1);
+    } else {
+      data = rows;
+      const sample = rows.slice(0, 10);
+      const width = Math.max(...sample.map((r) => r.length));
+      const colOf = (test) => { for (let i = 0; i < width; i++) if (sample.filter((r) => test(norm(r[i]))).length >= sample.length / 2) return i; return -1; };
+      col.email = colOf((v) => /@/.test(v));
+      col.no = colOf((v) => /^\d{1,3}$/.test(v));
+      const textCols = [...Array(width).keys()].filter((i) => i !== col.email && i !== col.no);
+      col.sur = textCols[0] ?? -1; col.first = textCols[1] ?? -1; col.name = -1; col.sn = -1;
+    }
+    return validateStudents(data.map((r) => {
+      let sur = col.sur >= 0 ? norm(r[col.sur]) : '';
+      let first = col.first >= 0 ? norm(r[col.first]) : '';
+      if (!sur && col.name >= 0) {
+        const n = norm(r[col.name]);
+        if (n.includes(',')) { [sur, first] = n.split(/,(.*)/s).map(norm); }
+        else { const p = n.split(/\s+/); sur = p.pop() || ''; first = p.join(' '); }
+      }
+      const email = col.email >= 0 ? norm(r[col.email]).toLowerCase() : '';
+      const noRaw = col.no >= 0 ? norm(r[col.no]) : '';
+      const no = /^\d+$/.test(noRaw) ? parseInt(noRaw, 10) : null;
+      const sn = col.sn >= 0 ? norm(r[col.sn]) : '';
+      return { class_no: no, student_no: sn || null, surname: sur, first_name: first, email };
+    }));
+  }
+
+  function validateStudents(list) {
+    const seen = new Set();
+    return list.map((s) => {
+      let problem = '';
+      if (!s.email) problem = 'No email';
+      else if (!UP_EMAIL.test(s.email)) problem = 'Not a UP email';
+      else if (seen.has(s.email)) problem = 'Listed twice';
+      else if (!s.surname && !s.first_name) problem = 'No name';
+      seen.add(s.email);
+      return { ...s, problem };
+    });
+  }
+
+  // ---------- ISKOLAR "Official Class Roster" PDF ----------
+  const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+  let pdfjsLib = null;
+  async function loadPdfjs() {
+    if (pdfjsLib) return pdfjsLib;
+    try { pdfjsLib = await import(PDFJS + 'pdf.min.mjs'); }
+    catch (e) { throw new Error('Could not load the PDF reader. Check your internet connection and try again.'); }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
+    return pdfjsLib;
+  }
+
+  // Reads the table by position: each row is anchored on its Count number;
+  // wrapped names (two lines) are joined back together.
+  async function readPdfRoster(file) {
+    const pdfjs = await loadPdfjs();
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const meta = {}; const students = [];
+    for (let p = 1; p <= doc.numPages; p++) {
+      const tc = await (await doc.getPage(p)).getTextContent();
+      const items = tc.items.map((i) => ({ s: i.str.trim(), x: i.transform[4], y: i.transform[5] })).filter((i) => i.s);
+      for (const i of items) {
+        const m = i.s.match(/^([A-Z]{2,})\s*-\s*(\d+[A-Z]?)\s*-.*-\s*([A-Za-z0-9]+)\s*$/);
+        if (m && !meta.course) { meta.course = m[1] + ' ' + m[2]; meta.section = m[3]; }
+        if (/semester|midyear|summer/i.test(i.s) && /\d{4}/.test(i.s) && !meta.term) meta.term = i.s.replace(/\s*-\s*/g, '–');
+      }
+      const head = items.find((i) => /^count$/i.test(i.s)) || items.find((i) => /^e-?mail/i.test(i.s));
+      const body = head ? items.filter((i) => i.y < head.y - 2) : items;
+      const emails = body.filter((i) => i.s.includes('@'));
+      if (!emails.length) continue;
+      const emailX = Math.min(...emails.map((i) => i.x));
+      const anchors = body.filter((i) => /^\d{1,3}$/.test(i.s) && i.x < emailX - 1).sort((a, b) => b.y - a.y);
+      if (!anchors.length) continue;
+      const prog = body.filter((i) => /^(bachelor|master|doctor|associate|certificate|diploma|juris|\(area)/i.test(i.s));
+      const progX = prog.length ? Math.min(...prog.map((i) => i.x)) : Infinity;
+      const gaps = anchors.slice(1).map((a, k) => anchors[k].y - a.y).sort((a, b) => a - b);
+      const reach = (gaps.length ? gaps[Math.floor(gaps.length / 2)] : 40) * 0.6;
+      const rows = anchors.map((a) => ({ a, sn: '', email: [], name: [] }));
+      for (const it of body) {
+        if (anchors.includes(it)) continue;
+        let best = null, d = Infinity;
+        for (const r of rows) { const dd = Math.abs(r.a.y - it.y); if (dd < d) { d = dd; best = r; } }
+        if (!best || d > reach) continue;
+        if (/^\d{6,12}$/.test(it.s) && it.x < emailX) best.sn = it.s;
+        else if (it.s.includes('@')) best.email.push(it);
+        else if (it.x > emailX + 4 && it.x < progX - 1) best.name.push(it);
+      }
+      for (const r of rows) {
+        const name = r.name.sort((a, b) => (b.y - a.y) || (a.x - b.x)).map((i) => i.s).join(' ').replace(/\s+/g, ' ').trim();
+        const [sur, first] = name.includes(',') ? name.split(/,(.*)/s).map((t) => t.trim()) : [name, ''];
+        students.push({
+          class_no: parseInt(r.a.s, 10), student_no: r.sn || null,
+          surname: sur || '', first_name: first || '',
+          email: r.email.map((i) => i.s).join('').toLowerCase()
+        });
+      }
+    }
+    if (!students.length) throw new Error('No students found in this PDF. Is it the ISKOLAR "Official Class Roster"? You can also download the list as Excel or CSV.');
+    return { students: validateStudents(students), meta };
+  }
+
+  async function importPreview(c, file, existing, body) {
+    const area = document.getElementById('import-area');
+    area.innerHTML = '<div class="card muted">Reading ' + esc(file.name) + '…</div>';
+    let students, meta = {};
+    try {
+      if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') ({ students, meta } = await readPdfRoster(file));
+      else students = rowsToStudents(await readTable(file));
+    } catch (e) { area.innerHTML = `<div class="alert bad">${esc(e.message)}</div>`; return; }
+    if (!body.isConnected) return;
+    const squash = (t) => String(t || '').replace(/[\s–-]+/g, '').toUpperCase();
+    const wrongSection = meta.section && squash(meta.section) !== squash(c.section);
+    const ok = students.filter((s) => !s.problem);
+    const bad = students.filter((s) => s.problem);
+    const known = new Set(existing.map((r) => r.email));
+    const updates = ok.filter((s) => known.has(s.email)).length;
+    area.innerHTML = `
+      <div class="card">
+        <div class="card-title">Check before adding: ${esc(file.name)}</div>
+        ${meta.course ? `<p class="small muted">From ISKOLAR: <strong>${esc(meta.course)} – ${esc(meta.section)}</strong>${meta.term ? ' · ' + esc(meta.term) : ''}</p>` : ''}
+        ${wrongSection ? `<div class="alert bad">This list is for section <strong>${esc(meta.section)}</strong>, but you're adding it to <strong>${esc(c.section)}</strong>. Check that you picked the right class.</div>` : ''}
+        <p class="small">${ok.length} ready (${ok.length - updates} new, ${updates} already in the class and will be updated)${bad.length ? ` · <span style="color:var(--bad)">${bad.length} will be skipped</span>` : ''}.</p>
+        ${bad.some((x) => x.problem === 'Not a UP email') ? '<p class="small">Students listed with a non-UP email can\'t sign in to KlasMate. Ask them for their @up.edu.ph email, then add them with <strong>+ Add one</strong>.</p>' : ''}
+        <div class="table-wrap" style="max-height:340px;overflow:auto"><table class="tbl">
+          <thead><tr><th>No.</th><th>Surname</th><th>First name</th><th>UP email</th><th></th></tr></thead>
+          <tbody>${students.map((s) => `<tr${s.problem ? ' class="bad-row"' : ''}>
+            <td>${esc(s.class_no ?? '')}</td><td>${esc(s.surname)}</td><td>${esc(s.first_name)}</td><td class="small">${esc(s.email)}</td>
+            <td class="small">${s.problem ? esc(s.problem) : known.has(s.email) ? 'Update' : 'New'}</td></tr>`).join('')}</tbody>
+        </table></div>
+        <p class="muted small">Works with the ISKOLAR class roster PDF, or a CSV/Excel file with columns for Class no., Surname, First name and UP email.</p>
+        <div class="row" style="justify-content:flex-end">
+          <button class="btn" id="imp-cancel">Cancel</button>
+          <button class="btn primary" id="imp-go" ${ok.length ? '' : 'disabled'}>Add ${ok.length} student${ok.length === 1 ? '' : 's'}</button>
+        </div>
+      </div>`;
+    document.getElementById('imp-cancel').onclick = () => { area.innerHTML = ''; };
+    document.getElementById('imp-go').onclick = async (e) => {
+      busy(e.target, true, 'Adding…');
+      const { error } = await sb.from('roster').upsert(
+        ok.map((s) => ({ class_id: c.id, class_no: s.class_no, student_no: s.student_no || null, surname: s.surname, first_name: s.first_name, email: s.email, status: 'active' })),
+        { onConflict: 'class_id,email' });
+      busy(e.target, false);
+      if (error) return toast(friendlyError(error));
+      toast(`${ok.length} student${ok.length === 1 ? '' : 's'} added or updated`);
+      classPeople(c, body);
+    };
+  }
+
+  function downloadCsv(name, rows) {
+    const csv = rows.map((r) => r.map((v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  // =================================================================
+  // CLASS SETTINGS (teacher only)
+  // =================================================================
+  function newJoinCode() {
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const b = crypto.getRandomValues(new Uint8Array(6));
+    return Array.from(b, (x) => A[x % A.length]).join('');
+  }
+
+  async function classSettings(c, body) {
+    const { data: terms } = await sb.from('terms').select('id, name').eq('owner_id', state.profile.id).order('created_at', { ascending: false });
+    if (!body.isConnected) return;
+    body.innerHTML = `
+      <form class="card" id="cls-form">
+        <div class="card-title" style="margin-bottom:10px">Class details</div>
+        <div class="grid2">
+          <div class="field"><label for="e-course">Course</label><input id="e-course" type="text" value="${esc(c.course)}" required></div>
+          <div class="field"><label for="e-section">Section</label><input id="e-section" type="text" value="${esc(c.section)}" required></div>
+        </div>
+        <div class="field"><label for="e-desc">Short description</label><input id="e-desc" type="text" value="${esc(c.description || '')}"></div>
+        <div class="field"><label for="e-term">School term</label>
+          <select id="e-term"><option value="">— None —</option>
+            ${(Array.isArray(terms) ? terms : []).map((t) => `<option value="${t.id}" ${t.id === c.term_id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
+            <option value="__new">+ Add a new term…</option></select></div>
+        <div class="row" style="justify-content:flex-end"><button class="btn primary" id="e-save">Save details</button></div>
+      </form>
+      <div class="card stack">
+        <div class="card-title">Join code</div>
+        <div class="row spread"><span class="code" id="jc">${esc(c.join_code)}</span>
+          <button class="btn small" id="jc-new">Make a new code</button></div>
+        <label class="row" style="margin:0;font-weight:500"><input type="checkbox" id="join-open" ${c.join_open ? 'checked' : ''}> Accept join requests</label>
+        <div class="muted small">Students type this code on their home screen. You approve each request under People. Turn this off once your class list is complete.</div>
+      </div>
+      <div class="card stack">
+        <div class="card-title">Archive</div>
+        <div class="muted small">Archived classes are hidden from your list and closed to join requests. Students keep read access. You can unarchive any time.</div>
+        <div><button class="btn small" id="arch">${c.archived ? 'Unarchive this class' : 'Archive this class'}</button></div>
+      </div>`;
+
+    const termSel = document.getElementById('e-term');
+    termSel.onchange = async () => {
+      if (termSel.value !== '__new') return;
+      const name = prompt('Name of the term, e.g. "2nd Sem AY 2026–2027"');
+      if (!name || !name.trim()) { termSel.value = c.term_id || ''; return; }
+      const { data, error } = await sb.from('terms').insert({ name: name.trim() }).select('id, name').single();
+      if (error) { termSel.value = c.term_id || ''; return toast(friendlyError(error)); }
+      const o = new Option(data.name, data.id, true, true);
+      termSel.insertBefore(o, termSel.options[1]);
+    };
+    document.getElementById('cls-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('e-save'); busy(btn, true, 'Saving…');
+      const upd = {
+        course: document.getElementById('e-course').value.trim(),
+        section: document.getElementById('e-section').value.trim(),
+        description: document.getElementById('e-desc').value.trim() || null,
+        term_id: termSel.value && termSel.value !== '__new' ? termSel.value : null
+      };
+      const { error } = await sb.from('classes').update(upd).eq('id', c.id);
+      busy(btn, false);
+      if (error) return toast(friendlyError(error));
+      toast('Saved'); viewClass(c.id, 'settings');
+    });
+    document.getElementById('join-open').onchange = async (e) => {
+      const { error } = await sb.from('classes').update({ join_open: e.target.checked }).eq('id', c.id);
+      if (error) { e.target.checked = !e.target.checked; return toast(friendlyError(error)); }
+      toast(e.target.checked ? 'Join requests are open' : 'Join requests are closed');
+    };
+    document.getElementById('jc-new').onclick = async () => {
+      if (!confirm('Make a new join code? The old code will stop working.')) return;
+      const code = newJoinCode();
+      const { error } = await sb.from('classes').update({ join_code: code }).eq('id', c.id);
+      if (error) return toast(friendlyError(error));
+      document.getElementById('jc').textContent = code; toast('New join code ready');
+    };
+    document.getElementById('arch').onclick = async () => {
+      const upd = c.archived ? { archived: false } : { archived: true, join_open: false };
+      const { error } = await sb.from('classes').update(upd).eq('id', c.id);
+      if (error) return toast(friendlyError(error));
+      toast(c.archived ? 'Class unarchived' : 'Class archived');
+      location.hash = c.archived ? '#/class/' + c.id + '/settings' : '#/';
+    };
+  }
+
+  // =================================================================
+  // SHARED: text, links, files, class picker
+  // =================================================================
+  // Plain text → safe HTML with clickable links and line breaks.
+  function richText(t) {
+    return esc(t).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g,
+      (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g, '<br>');
+  }
+  const fmtDate = (d) => new Date(d).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const fmtSize = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  const safeName = (n) => n.normalize('NFKD').replace(/[^\w.\-]+/g, '_').replace(/_+/g, '_').slice(-80);
+  const isUrl = (u) => /^https?:\/\/\S+\.\S+/i.test(u);
+
+  async function uploadTeacherFile(file) {
+    if (file.size > 25 * 1048576) throw new Error(`${file.name} is larger than 25 MB. Please post it as a link (e.g. Google Drive) instead.`);
+    const path = `${state.profile.id}/${crypto.randomUUID()}-${safeName(file.name)}`;
+    const { error } = await sb.storage.from('materials').upload(path, file, { contentType: file.type || 'application/octet-stream' });
+    if (error) throw error;
+    return { path, name: file.name, size: file.size };
+  }
+  async function openFile(bucket, path) {
+    const w = window.open('', '_blank');
+    const { data, error } = await sb.storage.from(bucket).createSignedUrl(path, 3600);
+    if (error) { if (w) w.close(); return toast(friendlyError(error)); }
+    if (w) w.location = data.signedUrl; else location.href = data.signedUrl;
+  }
+  function filesHtml(files) {
+    return (files || []).map((f) => `<button class="chip" data-file="${esc(f.path)}">📎 ${esc(f.name)} <span class="muted">${f.size ? fmtSize(f.size) : ''}</span></button>`).join('');
+  }
+  function linksHtml(links) {
+    return (links || []).map((l) => `<a class="chip" href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.label || l.url)}</a>`).join('');
+  }
+  function wireFiles(root, bucket) {
+    root.querySelectorAll('[data-file]').forEach((b) => b.onclick = () => openFile(bucket || 'materials', b.dataset.file));
+  }
+
+  let myClassesCache = null;
+  async function myClasses() {
+    if (myClassesCache) return myClassesCache;
+    const { data } = await sb.from('class_teachers').select('classes(id, course, section, archived)').eq('teacher_id', state.profile.id);
+    myClassesCache = (Array.isArray(data) ? data : []).map((r) => r.classes).filter((k) => k && !k.archived)
+      .sort((a, b) => (a.course + a.section).localeCompare(b.course + b.section, undefined, { numeric: true }));
+    return myClassesCache;
+  }
+  async function classPickerHtml(checkedIds) {
+    const list = await myClasses();
+    return `<div class="field"><label>Post to these classes</label>
+      <div class="picker">
+        <label class="pick-all"><input type="checkbox" data-all> All my classes</label>
+        ${list.map((k) => `<label><input type="checkbox" name="cls" value="${k.id}" ${checkedIds.includes(k.id) ? 'checked' : ''}> ${esc(k.course)} – ${esc(k.section)}</label>`).join('')}
+      </div></div>`;
+  }
+  function wirePicker(root) {
+    const all = root.querySelector('[data-all]'); const boxes = [...root.querySelectorAll('input[name=cls]')];
+    const sync = () => { all.checked = boxes.every((b) => b.checked); };
+    all.onchange = () => { boxes.forEach((b) => { b.checked = all.checked; }); };
+    boxes.forEach((b) => { b.onchange = sync; }); sync();
+    return () => boxes.filter((b) => b.checked).map((b) => b.value);
+  }
+  // Editable list of links: [{url,label}]
+  function linksEditorHtml(links) {
+    return `<div class="field"><label>Links <span class="muted small">(Claude Slides, Google Slides, YouTube…)</span></label>
+      <div class="links-ed">${(links.length ? links : [{ url: '', label: '' }]).map(linkRow).join('')}</div>
+      <button type="button" class="btn small ghost" data-addlink>+ Another link</button></div>`;
+  }
+  function linkRow(l) {
+    return `<div class="row link-row"><input type="url" placeholder="https://…" value="${esc(l.url)}" style="flex:2;min-width:150px">
+      <input type="text" placeholder="Label (optional)" value="${esc(l.label || '')}" style="flex:1;min-width:110px"></div>`;
+  }
+  function wireLinks(root) {
+    root.querySelector('[data-addlink]').onclick = () => root.querySelector('.links-ed').insertAdjacentHTML('beforeend', linkRow({ url: '' }));
+    return () => {
+      const out = [];
+      for (const r of root.querySelectorAll('.link-row')) {
+        const [u, l] = r.querySelectorAll('input');
+        const url = u.value.trim(); if (!url) continue;
+        if (!isUrl(url)) throw new Error('This doesn\'t look like a web link: ' + url);
+        out.push({ url, label: l.value.trim() });
+      }
+      return out;
+    };
+  }
+
+  // =================================================================
+  // STREAM (announcements)
+  // =================================================================
+  async function classStream(c, body) {
+    const teacher = asTeacher();
+    body.innerHTML = '<div class="muted loading">Loading announcements…</div>';
+    let { data: anns, error } = await sb.from('announcements')
+      .select('id, author_id, title, body, links, files, pinned, published, created_at, updated_at, announcement_classes!inner(class_id)')
+      .eq('announcement_classes.class_id', c.id)
+      .order('pinned', { ascending: false }).order('created_at', { ascending: false });
+    if (!body.isConnected) return;
+    if (error) { body.innerHTML = `${errorBox(error)}`; return; }
+    if (state.preview) anns = anns.filter((a) => a.published);
+    let targets = {};
+    if (teacher && anns.length) {
+      const { data: links } = await sb.from('announcement_classes').select('announcement_id, classes(section)').in('announcement_id', anns.map((a) => a.id));
+      (links || []).forEach((l) => { (targets[l.announcement_id] = targets[l.announcement_id] || []).push(l.classes ? l.classes.section : '?'); });
+    }
+    body.innerHTML = `
+      ${teacher ? '<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn primary" id="new-ann">+ New announcement</button></div>' : ''}
+      ${anns.length ? anns.map((a) => `
+        <article class="card ann" data-id="${a.id}">
+          <div class="row spread">
+            <div class="card-title">${a.pinned ? '<span class="pill maroon">📌 Pinned</span> ' : ''}${esc(a.title)}</div>
+            ${teacher ? `<div class="row"><button class="btn small ghost" data-act="pin">${a.pinned ? 'Unpin' : 'Pin'}</button><button class="btn small ghost" data-act="edit">Edit</button><button class="btn small ghost" data-act="del" style="color:var(--bad)">Delete</button></div>` : ''}
+          </div>
+          <div class="muted small">${fmtDate(a.created_at)}${teacher && targets[a.id] ? ' · Posted to ' + esc(targets[a.id].sort().join(', ')) : ''}${!a.published ? ' · <strong>Draft (hidden)</strong>' : ''}</div>
+          ${a.body ? `<div class="ann-body">${richText(a.body)}</div>` : ''}
+          ${(a.links && a.links.length) || (a.files && a.files.length) ? `<div class="chips">${linksHtml(a.links)}${filesHtml(a.files)}</div>` : ''}
+        </article>`).join('') : `<div class="empty">${teacher ? 'No announcements yet. Post one to this class (and any others) with <strong>+ New announcement</strong>.' : 'No announcements yet.'}</div>`}
+      <dialog id="ann-dlg" class="wide"></dialog>`;
+    wireFiles(body);
+    if (!teacher) return;
+    document.getElementById('new-ann').onclick = () => annDialog(c, null, () => classStream(c, body));
+    body.querySelectorAll('[data-act]').forEach((b) => b.onclick = async () => {
+      const a = anns.find((x) => x.id === b.closest('[data-id]').dataset.id);
+      if (b.dataset.act === 'edit') return annDialog(c, a, () => classStream(c, body));
+      if (b.dataset.act === 'pin') {
+        const { error: e } = await sb.from('announcements').update({ pinned: !a.pinned }).eq('id', a.id);
+        if (e) return toast(friendlyError(e));
+        return classStream(c, body);
+      }
+      if (b.dataset.act === 'del') {
+        const n = (targets[a.id] || []).length;
+        if (!confirm(`Delete "${a.title}"${n > 1 ? ` from all ${n} classes it was posted to` : ''}? This cannot be undone.`)) return;
+        const { error: e } = await sb.from('announcements').delete().eq('id', a.id);
+        if (e) return toast(friendlyError(e));
+        const paths = (a.files || []).map((f) => f.path);
+        if (paths.length) await sb.storage.from('materials').remove(paths);
+        toast('Announcement deleted'); classStream(c, body);
+      }
+    });
+  }
+
+  async function annDialog(c, a, done) {
+    const dlg = document.getElementById('ann-dlg');
+    let current = [c.id];
+    if (a) {
+      const { data } = await sb.from('announcement_classes').select('class_id').eq('announcement_id', a.id);
+      current = (data || []).map((x) => x.class_id);
+    }
+    let files = a ? [...(a.files || [])] : [];
+    dlg.innerHTML = `
+      <form method="dialog" id="ann-form">
+        <h2 style="margin-top:0">${a ? 'Edit announcement' : 'New announcement'}</h2>
+        <div class="field"><label for="a-title">Title</label><input id="a-title" type="text" required value="${esc(a ? a.title : '')}" placeholder="e.g. No class on Friday"></div>
+        <div class="field"><label for="a-body">Message</label><textarea id="a-body" rows="6" placeholder="Write your announcement. Web links become clickable.">${esc(a ? a.body : '')}</textarea></div>
+        ${linksEditorHtml(a ? a.links || [] : [])}
+        <div class="field"><label>Attachments <span class="muted small">(PDF, images, up to 25 MB each)</span></label>
+          <div id="a-files" class="chips"></div>
+          <input type="file" id="a-file" multiple hidden>
+          <button type="button" class="btn small ghost" id="a-attach">+ Attach a file</button></div>
+        ${await classPickerHtml(current)}
+        <label class="row" style="font-weight:500"><input type="checkbox" id="a-pin" ${a && a.pinned ? 'checked' : ''}> Pin to the top</label>
+        <div class="row" style="justify-content:flex-end;margin-top:12px">
+          <button class="btn" value="cancel" formnovalidate>Cancel</button>
+          <button class="btn primary" id="a-save" value="ok">${a ? 'Save' : 'Post'}</button>
+        </div>
+      </form>`;
+    const getLinks = wireLinks(dlg); const getClasses = wirePicker(dlg);
+    const drawFiles = () => {
+      document.getElementById('a-files').innerHTML = files.map((f, i) =>
+        `<span class="chip">📎 ${esc(f.name)} ${f.file ? '' : `<span class="muted">${fmtSize(f.size || 0)}</span>`}<button type="button" class="x" data-rm="${i}" aria-label="Remove">×</button></span>`).join('');
+      dlg.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => { files.splice(+b.dataset.rm, 1); drawFiles(); });
+    };
+    drawFiles();
+    const fi = document.getElementById('a-file');
+    document.getElementById('a-attach').onclick = () => fi.click();
+    fi.onchange = () => { for (const f of fi.files) files.push({ name: f.name, size: f.size, file: f }); fi.value = ''; drawFiles(); };
+    dlg.showModal();
+    document.getElementById('ann-form').addEventListener('submit', async (e) => {
+      if (e.submitter && e.submitter.value === 'cancel') return;
+      e.preventDefault();
+      const btn = document.getElementById('a-save');
+      try {
+        const links = getLinks(); const classIds = getClasses();
+        if (!classIds.length) throw new Error('Tick at least one class.');
+        busy(btn, true, files.some((f) => f.file) ? 'Uploading…' : 'Saving…');
+        const finalFiles = [];
+        for (const f of files) finalFiles.push(f.file ? await uploadTeacherFile(f.file) : f);
+        const rec = { title: document.getElementById('a-title').value.trim(), body: document.getElementById('a-body').value.trim(),
+          links, files: finalFiles, pinned: document.getElementById('a-pin').checked, updated_at: new Date().toISOString() };
+        let id = a && a.id;
+        if (a) {
+          const { error } = await sb.from('announcements').update(rec).eq('id', id); if (error) throw error;
+          const removed = (a.files || []).filter((f) => !finalFiles.some((g) => g.path === f.path)).map((f) => f.path);
+          if (removed.length) await sb.storage.from('materials').remove(removed);
+          const drop = current.filter((x) => !classIds.includes(x));
+          if (drop.length) { const r = await sb.from('announcement_classes').delete().eq('announcement_id', id).in('class_id', drop); if (r.error) throw r.error; }
+        } else {
+          const { data, error } = await sb.from('announcements').insert(rec).select('id').single(); if (error) throw error;
+          id = data.id;
+        }
+        const add = classIds.filter((x) => !a || !current.includes(x));
+        if (add.length) { const r = await sb.from('announcement_classes').insert(add.map((k) => ({ announcement_id: id, class_id: k }))); if (r.error) throw r.error; }
+        dlg.close(); toast(a ? 'Saved' : `Posted to ${classIds.length} class${classIds.length > 1 ? 'es' : ''}`); done();
+      } catch (err) { toast(friendlyError(err)); } finally { busy(btn, false); }
+    });
+  }
+
+  // =================================================================
+  // MATERIALS (decks, files, links) grouped by week/topic
+  // =================================================================
+  async function classMaterials(c, body) {
+    const teacher = asTeacher();
+    body.innerHTML = '<div class="muted loading">Loading materials…</div>';
+    let { data: mats, error } = await sb.from('materials').select('*').eq('class_id', c.id)
+      .order('sort_order').order('created_at');
+    if (!body.isConnected) return;
+    if (error) { body.innerHTML = `${errorBox(error)}`; return; }
+    if (state.preview) mats = mats.filter((m) => m.published);
+    const topics = [];
+    for (const m of mats) if (!topics.includes(m.topic)) topics.push(m.topic);
+    body.innerHTML = `
+      ${teacher ? '<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn primary" id="new-mat">+ Add material</button></div>' : ''}
+      ${topics.length ? topics.map((t) => `
+        <section class="topic"><h2>${esc(t)}</h2>
+          ${mats.filter((m) => m.topic === t).map((m) => `
+            <div class="card mat" data-id="${m.id}">
+              <div class="row spread">
+                <div class="row" style="flex:1;min-width:0">
+                  <span class="mat-ico">${m.kind === 'link' ? '🔗' : /\.pdf$/i.test(m.file_name || '') ? '📄' : '📎'}</span>
+                  <div style="min-width:0">
+                    ${m.kind === 'link'
+                      ? `<a class="card-title" href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a>`
+                      : `<button class="linklike card-title" data-file="${esc(m.file_path)}">${esc(m.title)}</button>`}
+                    ${m.notes ? `<div class="small">${richText(m.notes)}</div>` : ''}
+                    ${!m.published ? '<div class="small"><strong>Hidden from students</strong></div>' : ''}
+                  </div>
+                </div>
+                ${teacher ? `<div class="row mat-actions"><button class="btn small ghost" data-act="vis">${m.published ? 'Hide' : 'Show'}</button><button class="btn small ghost" data-act="edit">Edit</button><button class="btn small ghost" data-act="del" style="color:var(--bad)">Delete</button></div>` : ''}
+              </div>
+            </div>`).join('')}
+        </section>`).join('') : `<div class="empty">${teacher ? 'No materials yet. Add decks (PDF) or links with <strong>+ Add material</strong>, grouped by week or topic.' : 'No materials posted yet.'}</div>`}
+      <dialog id="mat-dlg" class="wide"></dialog>`;
+    wireFiles(body);
+    if (!teacher) return;
+    document.getElementById('new-mat').onclick = () => matDialog(c, null, topics, () => classMaterials(c, body));
+    body.querySelectorAll('[data-act]').forEach((b) => b.onclick = async () => {
+      const m = mats.find((x) => x.id === b.closest('[data-id]').dataset.id);
+      if (b.dataset.act === 'edit') return matDialog(c, m, topics, () => classMaterials(c, body));
+      if (b.dataset.act === 'vis') {
+        const { error: e } = await sb.from('materials').update({ published: !m.published }).eq('id', m.id);
+        if (e) return toast(friendlyError(e));
+        toast(m.published ? 'Hidden from students' : 'Visible to students'); return classMaterials(c, body);
+      }
+      if (b.dataset.act === 'del') {
+        if (!confirm(`Delete "${m.title}" from ${c.course} – ${c.section}?`)) return;
+        const { error: e } = await sb.from('materials').delete().eq('id', m.id);
+        if (e) return toast(friendlyError(e));
+        if (m.file_path) {   // remove the file only if no other class still uses it
+          const { count } = await sb.from('materials').select('id', { count: 'exact', head: true }).eq('file_path', m.file_path);
+          if (!count) await sb.storage.from('materials').remove([m.file_path]);
+        }
+        toast('Deleted'); classMaterials(c, body);
+      }
+    });
+  }
+
+  async function matDialog(c, m, topics, done) {
+    const dlg = document.getElementById('mat-dlg');
+    let file = null;
+    dlg.innerHTML = `
+      <form method="dialog" id="mat-form">
+        <h2 style="margin-top:0">${m ? 'Edit material' : 'Add material'}</h2>
+        <div class="field"><label for="m-title">Title</label><input id="m-title" type="text" required value="${esc(m ? m.title : '')}" placeholder="e.g. Module 6 deck: Statistics"></div>
+        <div class="field"><label for="m-topic">Week or topic</label><input id="m-topic" type="text" list="m-topics" required value="${esc(m ? m.topic : (topics[topics.length - 1] || 'Week 1'))}">
+          <datalist id="m-topics">${topics.map((t) => `<option value="${esc(t)}">`).join('')}</datalist></div>
+        ${m ? '' : `<div class="field"><label>Type</label><div class="row">
+          <label class="row" style="font-weight:500;margin:0"><input type="radio" name="kind" value="link" checked> Link</label>
+          <label class="row" style="font-weight:500;margin:0"><input type="radio" name="kind" value="file"> Upload a file</label></div></div>`}
+        <div class="field" id="m-url-f" ${m && m.kind === 'file' ? 'hidden' : ''}><label for="m-url">Link</label><input id="m-url" type="url" placeholder="https://…" value="${esc(m && m.url ? m.url : '')}"></div>
+        <div class="field" id="m-file-f" hidden><label>File <span class="muted small">(PDF best; up to 25 MB, smaller is kinder to students' data)</span></label>
+          <input type="file" id="m-file" accept=".pdf,.pptx,.docx,.xlsx,image/*"><div class="small muted" id="m-file-info"></div></div>
+        ${m && m.kind === 'file' ? `<p class="small muted">File: ${esc(m.file_name || '')}. To replace it, delete this material and add it again.</p>` : ''}
+        <div class="field"><label for="m-notes">Note for students <span class="muted small">(optional)</span></label><input id="m-notes" type="text" value="${esc(m ? m.notes || '' : '')}"></div>
+        ${m ? '' : await classPickerHtml([c.id])}
+        <label class="row" style="font-weight:500"><input type="checkbox" id="m-pub" ${!m || m.published ? 'checked' : ''}> Visible to students now</label>
+        <div class="row" style="justify-content:flex-end;margin-top:12px">
+          <button class="btn" value="cancel" formnovalidate>Cancel</button>
+          <button class="btn primary" id="m-save" value="ok">${m ? 'Save' : 'Add'}</button>
+        </div>
+      </form>`;
+    const getClasses = m ? () => [c.id] : wirePicker(dlg);
+    const kind = () => m ? m.kind : dlg.querySelector('input[name=kind]:checked').value;
+    dlg.querySelectorAll('input[name=kind]').forEach((r) => r.onchange = () => {
+      document.getElementById('m-url-f').hidden = kind() !== 'link';
+      document.getElementById('m-file-f').hidden = kind() !== 'file';
+    });
+    const fi = document.getElementById('m-file');
+    fi.onchange = () => {
+      file = fi.files[0] || null;
+      const t = document.getElementById('m-title');
+      if (file && !t.value) t.value = file.name.replace(/\.[^.]+$/, '');
+      document.getElementById('m-file-info').innerHTML = file ? `${esc(file.name)} · ${fmtSize(file.size)}${file.size > 10 * 1048576 ? ' — large file; consider posting a Google Drive link instead' : ''}` : '';
+    };
+    dlg.showModal();
+    document.getElementById('mat-form').addEventListener('submit', async (e) => {
+      if (e.submitter && e.submitter.value === 'cancel') return;
+      e.preventDefault();
+      const btn = document.getElementById('m-save');
+      try {
+        const base = { title: document.getElementById('m-title').value.trim(), topic: document.getElementById('m-topic').value.trim() || 'General',
+          notes: document.getElementById('m-notes').value.trim() || null, published: document.getElementById('m-pub').checked };
+        if (kind() === 'link') {
+          const url = document.getElementById('m-url').value.trim();
+          if (!isUrl(url)) throw new Error('Please paste a full web link starting with https://');
+          base.url = url;
+        }
+        if (m) {
+          busy(btn, true, 'Saving…');
+          const { error } = await sb.from('materials').update(base).eq('id', m.id); if (error) throw error;
+        } else {
+          const classIds = getClasses();
+          if (!classIds.length) throw new Error('Tick at least one class.');
+          if (kind() === 'file') {
+            if (!file) throw new Error('Choose a file to upload.');
+            busy(btn, true, 'Uploading…');
+            const up = await uploadTeacherFile(file);
+            Object.assign(base, { file_path: up.path, file_name: up.name });
+          } else busy(btn, true, 'Saving…');
+          const sort = Math.floor(Date.now() / 1000);
+          const { error } = await sb.from('materials').insert(classIds.map((k) => ({ ...base, kind: kind(), class_id: k, sort_order: sort })));
+          if (error) throw error;
+        }
+        dlg.close(); toast(m ? 'Saved' : 'Added'); done();
+      } catch (err) { toast(friendlyError(err)); } finally { busy(btn, false); }
+    });
+  }
+
+  // Student home: latest announcements from all classes
+  async function latestAnnouncementsHtml() {
+    const { data } = await sb.from('announcements')
+      .select('id, title, body, pinned, created_at, announcement_classes(class_id, classes(id, course, section))')
+      .order('created_at', { ascending: false }).limit(5);
+    if (!Array.isArray(data) || !data.length) return '';
+    return `<h2>Latest announcements</h2>${data.map((a) => {
+      const k = (a.announcement_classes || []).map((x) => x.classes).filter(Boolean)[0];
+      return `<a class="card link" href="${k ? '#/class/' + k.id + '/stream' : '#/'}">
+        <div class="card-title">${a.pinned ? '📌 ' : ''}${esc(a.title)}</div>
+        <div class="muted small">${k ? esc(k.course + ' – ' + k.section) + ' · ' : ''}${fmtDate(a.created_at)}</div>
+        ${a.body ? `<div class="small clamp">${esc(a.body)}</div>` : ''}</a>`;
+    }).join('')}`;
+  }
+
+  // =================================================================
+  // ASSIGNMENTS AND SUBMISSIONS
+  // =================================================================
+  const fmtDue = (d) => d ? new Date(d).toLocaleString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'No due date';
+  const toLocalInput = (d) => { if (!d) return ''; const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
+  const fromLocalInput = (v) => v ? new Date(v).toISOString() : null;
+  const num = (v) => (v === null || v === undefined || v === '' ? '' : String(+(+v).toFixed(2)));
+
+  // Status of one student's work on one assignment.
+  function workStatus(a, s, d) {
+    const now = Date.now();
+    if (!(s && s.returned_at) && d && d.score !== null && d.score !== undefined)
+      return { key: 'scored', label: `Scored ${num(d.score)}, not returned`, cls: '' };
+    if (s && s.returned_at) return { key: 'graded', label: s.score !== null && s.score !== undefined ? `Graded ${num(s.score)}/${num(a.points)}` : 'Returned', cls: 'ok' };
+    if (s && s.submitted_at) {
+      const late = a.due_at && new Date(s.submitted_at) > new Date(a.due_at);
+      return late ? { key: 'late', label: 'Turned in late', cls: 'warn' } : { key: 'submitted', label: 'Turned in', cls: 'maroon' };
+    }
+    if (a.due_at && now > new Date(a.due_at)) return { key: 'missing', label: 'Missing', cls: 'bad' };
+    return { key: 'assigned', label: 'Not yet turned in', cls: '' };
+  }
+  const pill = (st) => `<span class="pill ${st.cls}">${esc(st.label)}</span>`;
+  const latePolicyText = (a) => a.late_policy === 'none' ? 'No late work accepted'
+    : a.late_policy === 'penalty' ? `Late work loses ${num(a.late_penalty_pct)}%` : 'Late work accepted';
+
+  // ---------- photo shrinking (keeps phones' big photos small) ----------
+  async function shrinkImage(file, maxSide = 1800, quality = 0.82) {
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) && !/\.(heic|heif)$/i.test(file.name)) return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise((r) => cv.toBlob(r, 'image/jpeg', quality));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+    } catch (e) { return file; }   // browser can't read it: upload as is
+  }
+  const acceptFor = (a) => [a.allowed_types.includes('pdf') ? '.pdf,application/pdf' : '', a.allowed_types.includes('image') ? 'image/*' : ''].filter(Boolean).join(',');
+  function allowedFile(a, f) {
+    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') return a.allowed_types.includes('pdf');
+    if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) return a.allowed_types.includes('image');
+    return false;
+  }
+
+  // Gradebook component picker for assignments. Categories are matched across classes by name,
+  // so "Group Project" in one Math 10 section goes to "Group Project" in every ticked section.
+  const catKey = (n) => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  async function loadCatsFor(classIds) {
+    const { data } = await sb.from('grade_categories').select('id, class_id, name, sort_order').in('class_id', classIds).order('sort_order');
+    return Array.isArray(data) ? data : [];
+  }
+  function findCat(cats, classId, key) {
+    const mine = cats.filter((g) => g.class_id === classId);
+    return mine.find((g) => catKey(g.name) === key) || (key === 'assignments' ? mine.find((g) => /assign/i.test(g.name)) : null);
+  }
+  async function resolveCategory(cats, classId, key, label) {
+    const hit = findCat(cats, classId, key);
+    if (hit) return hit.id;
+    const { data: g, error } = await sb.from('grade_categories').insert({ class_id: classId, name: label, weight: 0, sort_order: 90 }).select('id').single();
+    if (error) throw error;
+    cats.push({ id: g.id, class_id: classId, name: label, sort_order: 90 });
+    return g.id;
+  }
+  function catOptions(cats, currentClassId, includeNone, selectedKey) {
+    const seen = new Map();
+    [...cats.filter((g) => g.class_id === currentClassId), ...cats.filter((g) => g.class_id !== currentClassId)]
+      .forEach((g) => { const k = catKey(g.name); if (k && !seen.has(k)) seen.set(k, g.name.trim()); });
+    if (![...seen.keys()].some((k) => /assign/.test(k))) seen.set('assignments', 'Assignments');
+    const opts = [...seen].map(([k, n]) => `<option value="${esc(k)}" ${k === selectedKey ? 'selected' : ''}>${esc(n)}</option>`);
+    if (includeNone) opts.push(`<option value="" ${selectedKey === '' ? 'selected' : ''}>Don't add to the gradebook</option>`);
+    return { html: opts.join(''), names: seen };
+  }
+
+  // ---------- list ----------
+  async function classWork(c, body) {
+    const teacher = asTeacher();
+    body.innerHTML = '<div class="muted loading">Loading assignments…</div>';
+    const q = sb.from('assignments').select('*').eq('class_id', c.id).order('due_at', { ascending: true, nullsFirst: false }).order('created_at');
+    const [{ data: list0, error }, subsRes, rosterRes] = await Promise.all([
+      q,
+      sb.from('submissions').select('assignment_id, roster_id, submitted_at, returned_at, score').eq('class_id', c.id),
+      teacher ? sb.from('roster').select('id', { count: 'exact', head: true }).eq('class_id', c.id).eq('status', 'active') : Promise.resolve({ count: 0 })
+    ]);
+    if (!body.isConnected) return;
+    if (error) { body.innerHTML = `${errorBox(error)}`; return; }
+    let subs = Array.isArray(subsRes.data) ? subsRes.data : [];
+    let list = list0;
+    if (state.preview) { list = list.filter((a) => a.published); subs = subs.filter((s) => s.roster_id === state.preview.rosterId); }
+    const n = rosterRes.count || 0;
+    const now = Date.now();
+    const card = (a) => {
+      const mine = subs.filter((s) => s.assignment_id === a.id);
+      let right;
+      if (teacher) {
+        const turned = mine.filter((s) => s.submitted_at).length;
+        const toGrade = mine.filter((s) => s.submitted_at && !s.returned_at).length;   // includes scored-but-unreturned
+        right = `<div class="small muted" style="text-align:right">${turned}/${n} turned in${toGrade ? `<br><strong style="color:var(--maroon)">${toGrade} to grade</strong>` : ''}</div>`;
+      } else right = pill(workStatus(a, mine[0]));
+      return `<a class="card link" href="#/class/${c.id}/work/${a.id}">
+        <div class="row spread"><div style="min-width:0"><div class="card-title">${esc(a.title)}</div>
+          <div class="muted small">Due ${esc(fmtDue(a.due_at))} · ${num(a.points)} pts${!a.published ? ' · <strong>Draft (hidden)</strong>' : ''}</div></div>${right}</div></a>`;
+    };
+    const upcoming = list.filter((a) => !a.due_at || new Date(a.due_at) >= now);
+    const past = list.filter((a) => a.due_at && new Date(a.due_at) < now).reverse();
+    body.innerHTML = `
+      ${teacher ? '<div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn primary" id="new-asg">+ New assignment</button></div>' : ''}
+      ${list.length ? `
+        ${upcoming.length ? `<h2>Upcoming</h2>${upcoming.map(card).join('')}` : ''}
+        ${past.length ? `<h2>Past due</h2>${past.map(card).join('')}` : ''}`
+      : `<div class="empty">${teacher ? 'No assignments yet. Create one with <strong>+ New assignment</strong>.' : 'No assignments yet.'}</div>`}
+      <dialog id="asg-dlg" class="wide"></dialog>`;
+    if (teacher) document.getElementById('new-asg').onclick = () => asgDialog(c, null, (id) => { location.hash = `#/class/${c.id}/work/${id}`; });
+  }
+
+  // ---------- create / edit (teacher) ----------
+  async function asgDialog(c, a, done) {
+    const dlg = document.getElementById('asg-dlg');
+    let files = a ? [...(a.files || [])] : [];
+    const types = a ? a.allowed_types : ['pdf', 'image'];
+    // gradebook component choices
+    const allIds = a ? [c.id] : (await myClasses()).map((k) => k.id);
+    const cats = await loadCatsFor(allIds.length ? allIds : [c.id]);
+    let curKey = '';
+    if (a && a.grade_item_id) {
+      const { data: gi } = await sb.from('grade_items').select('category_id').eq('id', a.grade_item_id).maybeSingle();
+      const g = gi && cats.find((x) => x.id === gi.category_id); curKey = g ? catKey(g.name) : '';
+    } else if (!a) {
+      const g = findCat(cats, c.id, 'assignments'); curKey = g ? catKey(g.name) : 'assignments';
+    }
+    const hasItem = !!(a && a.grade_item_id);
+    const catSel = catOptions(cats, c.id, !hasItem, curKey);
+    dlg.innerHTML = `
+      <form method="dialog" id="asg-form">
+        <h2 style="margin-top:0">${a ? 'Edit assignment' : 'New assignment'}</h2>
+        <div class="field"><label for="g-title">Title</label><input id="g-title" type="text" required value="${esc(a ? a.title : '')}" placeholder="e.g. Problem Set 3"></div>
+        <div class="field"><label for="g-ins">Instructions</label><textarea id="g-ins" rows="5" placeholder="What should students do? Web links become clickable.">${esc(a ? a.instructions : '')}</textarea></div>
+        ${linksEditorHtml(a ? a.links || [] : [])}
+        <div class="field"><label>Attach files for students <span class="muted small">(optional)</span></label>
+          <div id="g-files" class="chips"></div><input type="file" id="g-file" multiple hidden>
+          <button type="button" class="btn small ghost" id="g-attach">+ Attach a file</button></div>
+        <div class="grid2">
+          <div class="field"><label for="g-due">Due date and time</label><input id="g-due" type="datetime-local" value="${toLocalInput(a ? a.due_at : null)}"></div>
+          <div class="field"><label for="g-pts">Points</label><input id="g-pts" type="text" inputmode="decimal" value="${a ? num(a.points) : '10'}" required></div>
+        </div>
+        <div class="field"><label>Students can</label>
+          <label class="row" style="font-weight:500;margin:0 0 6px"><input type="checkbox" id="g-pdf" ${types.includes('pdf') && (!a || a.accept_files) ? 'checked' : ''}> Upload PDF files</label>
+          <label class="row" style="font-weight:500;margin:0 0 6px"><input type="checkbox" id="g-img" ${types.includes('image') && (!a || a.accept_files) ? 'checked' : ''}> Upload photos (shrunk automatically)</label>
+          <label class="row" style="font-weight:500;margin:0"><input type="checkbox" id="g-text" ${a && a.accept_text ? 'checked' : ''}> Type an answer</label></div>
+        <div class="grid2">
+          <div class="field"><label for="g-late">Late work</label>
+            <select id="g-late">
+              <option value="allow" ${!a || a.late_policy === 'allow' ? 'selected' : ''}>Accept, no penalty</option>
+              <option value="penalty" ${a && a.late_policy === 'penalty' ? 'selected' : ''}>Accept with a penalty</option>
+              <option value="none" ${a && a.late_policy === 'none' ? 'selected' : ''}>Don't accept late work</option></select></div>
+          <div class="field" id="g-pen-f" ${a && a.late_policy === 'penalty' ? '' : 'hidden'}><label for="g-pen">Penalty (%)</label><input id="g-pen" type="text" inputmode="decimal" value="${a ? num(a.late_penalty_pct) : '10'}"></div>
+        </div>
+        <div class="field"><label for="g-close">Stop accepting work after <span class="muted small">(optional)</span></label><input id="g-close" type="datetime-local" value="${toLocalInput(a ? a.close_at : null)}"></div>
+        ${a ? '' : await classPickerHtml([c.id])}
+        <div class="field"><label for="g-cat">Gradebook component</label>
+          <select id="g-cat">${catSel.html}</select>
+          <div class="muted small" id="g-cat-note" style="margin-top:4px"></div></div>
+        <label class="row" style="font-weight:500"><input type="checkbox" id="g-pub" ${!a || a.published ? 'checked' : ''}> Visible to students now</label>
+        <div class="row" style="justify-content:flex-end;margin-top:12px">
+          <button class="btn" value="cancel" formnovalidate>Cancel</button>
+          <button class="btn primary" id="g-save" value="ok">${a ? 'Save' : 'Create'}</button></div>
+      </form>`;
+    const getLinks = wireLinks(dlg);
+    const getClasses = a ? () => [c.id] : wirePicker(dlg);
+    const catEl = document.getElementById('g-cat');
+    const noteCat = async () => {
+      const key = catEl.value; const el = document.getElementById('g-cat-note');
+      if (!key) { el.textContent = 'Scores will stay on the assignment only.'; return; }
+      const label = catSel.names.get(key) || key;
+      const missing = getClasses().filter((k) => !findCat(cats, k, key));
+      if (!missing.length) { el.textContent = 'A score column will be added under "' + label + '".'; return; }
+      const names = (await myClasses()).filter((k) => missing.includes(k.id)).map((k) => k.course + ' – ' + k.section);
+      el.innerHTML = '<span style="color:var(--maroon)">' + esc(names.join(', ')) + ' ' + (missing.length > 1 ? "don't" : "doesn't") + ' have "' + esc(label) +
+        '" yet. It will be added there with weight 0%. Set its weight in that class\'s Gradebook › Setup.</span>';
+    };
+    catEl.onchange = noteCat; dlg.addEventListener('change', (ev) => { if (ev.target.name === 'cls' || ev.target.hasAttribute('data-all')) noteCat(); });
+    noteCat();
+    const lateSel = document.getElementById('g-late');
+    lateSel.onchange = () => { document.getElementById('g-pen-f').hidden = lateSel.value !== 'penalty'; };
+    const drawFiles = () => {
+      document.getElementById('g-files').innerHTML = files.map((f, i) => `<span class="chip">📎 ${esc(f.name)}<button type="button" class="x" data-rm="${i}" aria-label="Remove">×</button></span>`).join('');
+      dlg.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => { files.splice(+b.dataset.rm, 1); drawFiles(); });
+    };
+    drawFiles();
+    const fi = document.getElementById('g-file');
+    document.getElementById('g-attach').onclick = () => fi.click();
+    fi.onchange = () => { for (const f of fi.files) files.push({ name: f.name, size: f.size, file: f }); fi.value = ''; drawFiles(); };
+    dlg.showModal();
+    document.getElementById('asg-form').addEventListener('submit', async (e) => {
+      if (e.submitter && e.submitter.value === 'cancel') return;
+      e.preventDefault();
+      const btn = document.getElementById('g-save');
+      try {
+        const pts = parseFloat(document.getElementById('g-pts').value);
+        if (!(pts > 0)) throw new Error('Points must be more than 0.');
+        const allowed = [document.getElementById('g-pdf').checked ? 'pdf' : null, document.getElementById('g-img').checked ? 'image' : null].filter(Boolean);
+        const acceptText = document.getElementById('g-text').checked;
+        if (!allowed.length && !acceptText) throw new Error('Choose at least one way for students to answer.');
+        const late = lateSel.value;
+        const pen = late === 'penalty' ? parseFloat(document.getElementById('g-pen').value) : 0;
+        if (late === 'penalty' && !(pen >= 0 && pen <= 100)) throw new Error('Penalty must be between 0 and 100.');
+        const classIds = getClasses();
+        if (!classIds.length) throw new Error('Tick at least one class.');
+        const links = getLinks();
+        busy(btn, true, files.some((f) => f.file) ? 'Uploading…' : 'Saving…');
+        const finalFiles = [];
+        for (const f of files) finalFiles.push(f.file ? await uploadTeacherFile(f.file) : f);
+        const rec = {
+          title: document.getElementById('g-title').value.trim(), instructions: document.getElementById('g-ins').value.trim(),
+          links, files: finalFiles, due_at: fromLocalInput(document.getElementById('g-due').value),
+          close_at: fromLocalInput(document.getElementById('g-close').value), points: pts,
+          accept_files: allowed.length > 0, allowed_types: allowed.length ? allowed : ['pdf', 'image'], accept_text: acceptText,
+          late_policy: late, late_penalty_pct: pen || 0, published: document.getElementById('g-pub').checked
+        };
+        if (a) {
+          const { error } = await sb.from('assignments').update(rec).eq('id', a.id); if (error) throw error;
+          const key = catEl.value;
+          if (a.grade_item_id) {
+            const upd = { title: rec.title, max_points: pts };
+            if (key && key !== curKey) upd.category_id = await resolveCategory(cats, c.id, key, catSel.names.get(key) || key);
+            if (a.points !== pts || a.title !== rec.title || upd.category_id) {
+              const { error: ue } = await sb.from('grade_items').update(upd).eq('id', a.grade_item_id); if (ue) throw ue;
+            }
+          } else if (key) {
+            const cat = await resolveCategory(cats, c.id, key, catSel.names.get(key) || key);
+            const { data: gi, error: ge } = await sb.from('grade_items').insert({ class_id: c.id, category_id: cat, title: rec.title, max_points: pts,
+              given_on: rec.due_at ? rec.due_at.slice(0, 10) : null }).select('id').single();
+            if (ge) throw ge;
+            await sb.from('assignments').update({ grade_item_id: gi.id }).eq('id', a.id);
+          }
+          dlg.close(); toast('Saved'); done(a.id); return;
+        }
+        const gbKey = catEl.value;
+        let firstId = null;
+        for (const k of classIds) {
+          let grade_item_id = null;
+          if (gbKey) {
+            const cat = await resolveCategory(cats, k, gbKey, catSel.names.get(gbKey) || gbKey);
+            const { data: gi, error: ge } = await sb.from('grade_items').insert({ class_id: k, category_id: cat, title: rec.title, max_points: pts,
+              given_on: rec.due_at ? rec.due_at.slice(0, 10) : null }).select('id').single();
+            if (ge) throw ge;
+            grade_item_id = gi.id;
+          }
+          const { data, error } = await sb.from('assignments').insert({ ...rec, class_id: k, grade_item_id }).select('id').single();
+          if (error) throw error;
+          if (k === c.id) firstId = data.id;
+        }
+        dlg.close(); toast(`Created in ${classIds.length} class${classIds.length > 1 ? 'es' : ''}`);
+        firstId ? done(firstId) : classWork(c, document.getElementById('tab-body'));
+      } catch (err) { toast(friendlyError(err)); } finally { busy(btn, false); }
+    });
+  }
+
+  // ---------- one assignment ----------
+  async function viewAssignment(c, id, body) {
+    body.innerHTML = '<div class="muted loading">Loading…</div>';
+    const { data: a, error } = await sb.from('assignments').select('*').eq('id', id).maybeSingle();
+    if (!body.isConnected) return;
+    if (error && friendlyError(error) === OFFLINE_MSG) { body.innerHTML = errorBox(error); return; }
+    if (error || !a || (state.preview && !a.published)) { body.innerHTML = `<div class="empty">This assignment isn't available.<br><a href="#/class/${c.id}/work">Back to assignments</a></div>`; return; }
+    const head = `
+      <a class="small" href="#/class/${c.id}/work">← All assignments</a>
+      <div class="card" style="margin-top:8px">
+        <div class="card-title" style="font-size:1.2rem">${esc(a.title)}</div>
+        <div class="muted small">Due ${esc(fmtDue(a.due_at))} · ${num(a.points)} points · ${esc(latePolicyText(a))}${a.close_at ? ' · Closes ' + esc(fmtDue(a.close_at)) : ''}${!a.published ? ' · <strong>Draft (hidden)</strong>' : ''}</div>
+        ${a.instructions ? `<div class="ann-body">${richText(a.instructions)}</div>` : ''}
+        ${(a.links || []).length || (a.files || []).length ? `<div class="chips">${linksHtml(a.links)}${filesHtml(a.files)}</div>` : ''}
+        ${asTeacher() ? `<div class="row" style="justify-content:flex-end;margin-top:10px">
+          <button class="btn small ghost" id="asg-edit">Edit</button><button class="btn small ghost" id="asg-del" style="color:var(--bad)">Delete</button></div>` : ''}
+      </div>`;
+    if (asTeacher()) return teacherAssignment(c, a, body, head);
+    return studentAssignment(c, a, body, head);
+  }
+
+  // ---------- teacher: who turned in, grading ----------
+  async function teacherAssignment(c, a, body, head) {
+    let drafts = [];
+    const [{ data: roster }, { data: subs }] = await Promise.all([
+      sb.from('roster').select('id, class_no, surname, first_name, email').eq('class_id', c.id).eq('status', 'active')
+        .order('class_no', { ascending: true, nullsFirst: false }).order('surname'),
+      sb.from('submissions').select('*').eq('assignment_id', a.id),
+      sb.from('grading_drafts').select('*').eq('assignment_id', a.id)
+    ]).then(([r1, r2, r3]) => { drafts = Array.isArray(r3.data) ? r3.data : []; return [r1, r2]; });
+    if (!body.isConnected) return;
+    const R = Array.isArray(roster) ? roster : []; const S = Array.isArray(subs) ? subs : [];
+    const byR = Object.fromEntries(S.map((s) => [s.roster_id, s]));
+    const dByR = Object.fromEntries(drafts.map((d) => [d.roster_id, d]));
+    const counts = { submitted: 0, late: 0, graded: 0, missing: 0, assigned: 0, scored: 0 };
+    R.forEach((r) => counts[workStatus(a, byR[r.id], dByR[r.id]).key]++);
+    const readyToReturn = drafts.filter((d) => d.score !== null && d.score !== undefined && !(byR[d.roster_id] && byR[d.roster_id].returned_at));
+    let filter = 'all';
+    const draw = () => {
+      const rows = R.filter((r) => {
+        const k = workStatus(a, byR[r.id], dByR[r.id]).key;
+        return filter === 'all' || (filter === 'tograde' ? (k === 'submitted' || k === 'late' || k === 'scored') : filter === 'missing' ? (k === 'missing' || k === 'assigned') : k === 'graded');
+      });
+      body.innerHTML = head + `
+        <div class="stats">
+          <button class="stat ${filter === 'all' ? 'on' : ''}" data-f="all"><b>${R.length}</b>All</button>
+          <button class="stat ${filter === 'tograde' ? 'on' : ''}" data-f="tograde"><b>${counts.submitted + counts.late + counts.scored}</b>To return</button>
+          <button class="stat ${filter === 'graded' ? 'on' : ''}" data-f="graded"><b>${counts.graded}</b>Returned</button>
+          <button class="stat ${filter === 'missing' ? 'on' : ''}" data-f="missing"><b>${counts.missing + counts.assigned}</b>${a.due_at && Date.now() > new Date(a.due_at) ? 'Missing' : 'Not yet'}</button>
+        </div>
+        ${readyToReturn.length ? `<div class="row spread card" style="padding:10px 14px"><span class="small">${readyToReturn.length} scored but not yet returned</span><button class="btn small primary" id="ret-all">Return all ${readyToReturn.length}</button></div>` : ''}
+        ${R.length ? `<div class="table-wrap"><table class="tbl click">
+          <thead><tr><th>No.</th><th>Student</th><th>Status</th><th>Score</th></tr></thead>
+          <tbody>${rows.map((r) => { const s = byR[r.id]; const d = dByR[r.id];
+            const sc = s && s.returned_at ? s.score : d ? d.score : null; return `<tr data-r="${r.id}">
+            <td>${esc(r.class_no ?? '')}</td><td><strong>${esc(r.surname)}</strong>${r.first_name ? ', ' + esc(r.first_name) : ''}</td>
+            <td>${pill(workStatus(a, s, d))}</td><td>${sc !== null && sc !== undefined ? num(sc) : '—'}</td></tr>`; }).join('')}</tbody>
+        </table></div>` : '<div class="empty">No students in this class yet.</div>'}
+        <dialog id="sub-dlg" class="wide"></dialog><dialog id="asg-dlg" class="wide"></dialog>`;
+      wireFiles(body);
+      body.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { filter = b.dataset.f; draw(); });
+      body.querySelectorAll('tr[data-r]').forEach((tr) => tr.onclick = () => {
+        const r = R.find((x) => x.id === tr.dataset.r);
+        gradeDialog(c, a, r, byR[r.id], dByR[r.id], rows.map((x) => x.id), () => teacherAssignment(c, a, body, head));
+      });
+      const ra = document.getElementById('ret-all');
+      if (ra) ra.onclick = async () => {
+        if (!confirm(`Return ${readyToReturn.length} scored submission${readyToReturn.length > 1 ? 's' : ''} to the students? They will see their score and feedback.`)) return;
+        busy(ra, true, 'Returning…');
+        try { for (const d of readyToReturn) await returnGrade(c, a, d.roster_id, byR[d.roster_id], d.score, d.feedback); }
+        catch (err) { busy(ra, false); toast(friendlyError(err)); return teacherAssignment(c, a, body, head); }
+        toast('Returned'); teacherAssignment(c, a, body, head);
+      };
+      document.getElementById('asg-edit').onclick = () => asgDialog(c, a, () => viewClass(c.id, 'work/' + a.id));
+      document.getElementById('asg-del').onclick = () => deleteAssignment(c, a);
+    };
+    draw();
+  }
+
+  async function deleteAssignment(c, a) {
+    if (!confirm(`Delete "${a.title}" from ${c.course} – ${c.section}? All student submissions and their files for it will be deleted too. This cannot be undone.`)) return;
+    const alsoGb = a.grade_item_id && confirm('Also remove its column (and scores) from the gradebook?\nOK = remove it, Cancel = keep the scores.');
+    // remove students' uploaded files
+    const base = `${c.id}/${a.id}`;
+    const { data: folders } = await sb.storage.from('submissions').list(base, { limit: 1000 });
+    for (const f of folders || []) {
+      const { data: inner } = await sb.storage.from('submissions').list(`${base}/${f.name}`, { limit: 1000 });
+      const paths = (inner || []).map((x) => `${base}/${f.name}/${x.name}`);
+      if (paths.length) await sb.storage.from('submissions').remove(paths);
+    }
+    const { error } = await sb.from('assignments').delete().eq('id', a.id);
+    if (error) return toast(friendlyError(error));
+    if (alsoGb) await sb.from('grade_items').delete().eq('id', a.grade_item_id);
+    const teacherFiles = (a.files || []).map((f) => f.path);
+    if (teacherFiles.length) await sb.storage.from('materials').remove(teacherFiles);
+    toast('Assignment deleted'); location.hash = `#/class/${c.id}/work`;
+  }
+
+  // Return = copy the score/feedback to the student's submission (creating one for paper work), then clear the draft.
+  async function returnGrade(c, a, rosterId, s, score, feedback) {
+    const rec = { score, feedback: feedback || null, returned_at: (s && s.returned_at) || new Date().toISOString() };
+    const res = s ? await sb.from('submissions').update(rec).eq('id', s.id)
+      : await sb.from('submissions').insert({ ...rec, assignment_id: a.id, roster_id: rosterId, class_id: c.id });
+    if (res.error) throw res.error;
+    await sb.from('grading_drafts').delete().eq('assignment_id', a.id).eq('roster_id', rosterId);
+  }
+
+  function gradeDialog(c, a, r, s, d, order, done) {
+    const dlg = document.getElementById('sub-dlg');
+    const st = workStatus(a, s, d);
+    const shown = s && s.returned_at ? s : d || s;
+    const late = s && s.submitted_at && a.due_at && new Date(s.submitted_at) > new Date(a.due_at);
+    const idx = order.indexOf(r.id);
+    dlg.innerHTML = `
+      <form method="dialog" id="sub-form">
+        <div class="row spread"><h2 style="margin:0">${esc(r.surname)}${r.first_name ? ', ' + esc(r.first_name) : ''}</h2>${pill(st)}</div>
+        <div class="muted small" style="margin:4px 0 12px">${s && s.submitted_at ? 'Turned in ' + esc(fmtDue(s.submitted_at)) : 'Nothing turned in online'}</div>
+        ${s && s.text_answer ? `<div class="answer">${richText(s.text_answer)}</div>` : ''}
+        ${s && (s.files || []).length ? `<div class="chips" style="margin-bottom:12px">${s.files.map((f) => `<button type="button" class="chip" data-sfile="${esc(f.path)}">${/\.pdf$/i.test(f.name) ? '📄' : '🖼️'} ${esc(f.name)}</button>`).join('')}</div>` : ''}
+        <div class="grid2">
+          <div class="field"><label for="q-score">Score (out of ${num(a.points)})</label><input id="q-score" type="text" inputmode="decimal" value="${shown ? num(shown.score) : ''}" autocomplete="off"></div>
+          ${late && a.late_policy === 'penalty' ? `<div class="field"><label>Late penalty</label><div class="small" style="padding-top:10px">−${num(a.late_penalty_pct)}%. <button type="button" class="linklike" id="q-pen">Apply to the score</button></div></div>` : '<div></div>'}
+        </div>
+        <div class="field"><label for="q-fb">Feedback for the student</label><textarea id="q-fb" rows="3">${esc(shown ? shown.feedback || '' : '')}</textarea></div>
+        <p class="small muted">${s && s.returned_at ? 'Already returned. Saving updates what the student sees.' : '<strong>Save</strong> keeps the score private to you. <strong>Save &amp; return</strong> lets the student see it.'}</p>
+        <div class="row spread" style="margin-top:8px">
+          <div class="row"><button type="button" class="btn small" id="q-prev" ${idx <= 0 ? 'disabled' : ''}>‹ Prev</button><button type="button" class="btn small" id="q-next" ${idx >= order.length - 1 ? 'disabled' : ''}>Next ›</button></div>
+          <div class="row"><button class="btn" value="save" id="q-save">Save</button><button class="btn primary" value="return" id="q-ret">${s && s.returned_at ? 'Save & keep returned' : 'Save & return'}</button></div>
+        </div>
+      </form>`;
+    dlg.querySelectorAll('[data-sfile]').forEach((b) => b.onclick = () => openFile('submissions', b.dataset.sfile));
+    const pen = document.getElementById('q-pen');
+    if (pen) pen.onclick = () => { const v = parseFloat(document.getElementById('q-score').value); if (v >= 0) document.getElementById('q-score').value = num(v * (1 - a.late_penalty_pct / 100)); };
+    if (!dlg.open) dlg.showModal();
+    let changed = false;
+    const go = (d) => {
+      const nextId = order[idx + d];
+      dlg.close();
+      done();   // reload the list, then open the neighbour
+      setTimeout(() => document.querySelector(`tr[data-r="${nextId}"]`)?.click(), 700);
+    };
+    document.getElementById('q-prev').onclick = () => go(-1);
+    document.getElementById('q-next').onclick = () => go(1);
+    document.getElementById('sub-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const mode = e.submitter ? e.submitter.value : 'save';
+      const raw = document.getElementById('q-score').value.trim();
+      const score = raw === '' ? null : parseFloat(raw);
+      if (raw !== '' && !(score >= 0)) return toast('Enter a number for the score.');
+      if (score !== null && score > a.points && !confirm(`${num(score)} is more than the ${num(a.points)} points. Keep it (bonus)?`)) return;
+      const feedback = document.getElementById('q-fb').value.trim() || null;
+      if (mode === 'return' && score === null && !confirm('Return without a score (feedback only)?')) return;
+      const btn = e.submitter; busy(btn, true, 'Saving…');
+      try {
+        if (mode === 'return' || (s && s.returned_at)) await returnGrade(c, a, r.id, s, score, feedback);
+        else {
+          const { error } = await sb.from('grading_drafts').upsert({ assignment_id: a.id, roster_id: r.id, class_id: c.id, score, feedback, updated_at: new Date().toISOString() });
+          if (error) throw error;
+        }
+      } catch (err) { busy(btn, false); return toast(friendlyError(err)); }
+      busy(btn, false);
+      changed = true;
+      toast(mode === 'return' ? 'Saved and returned' : 'Saved');
+      if (idx < order.length - 1) go(1); else { dlg.close(); done(); }
+    });
+  }
+
+  // ---------- student: turn in work ----------
+  async function studentAssignment(c, a, body, head) {
+    const pv = state.preview;
+    let me, s;
+    if (pv) {        // student view: the chosen student's submission (or none for a new student)
+      me = { id: pv.rosterId || 'preview' };
+      s = pv.rosterId ? (await sb.from('submissions').select('*').eq('assignment_id', a.id).eq('roster_id', pv.rosterId).maybeSingle()).data : null;
+    } else {
+      me = (await sb.from('roster').select('id').eq('class_id', c.id).eq('user_id', state.profile.id).eq('status', 'active').maybeSingle()).data;
+      s = (await sb.from('submissions').select('*').eq('assignment_id', a.id).maybeSingle()).data;
+    }
+    if (!body.isConnected) return;
+    const st = workStatus(a, s);
+    const now = Date.now();
+    const closed = (a.close_at && now > new Date(a.close_at)) || (a.late_policy === 'none' && a.due_at && now > new Date(a.due_at));
+    const returned = s && s.returned_at;
+    const canEdit = me && !returned && !closed;
+    let files = s ? [...(s.files || [])] : [];
+    const removed = [];
+    body.innerHTML = head + `
+      <div class="card">
+        <div class="row spread"><div class="card-title">Your work</div>${pill(st)}</div>
+        ${returned ? `<div class="grade-box"><div class="big">${s.score !== null && s.score !== undefined ? `${num(s.score)}<span class="muted">/${num(a.points)}</span>` : 'Returned'}</div>
+          ${s.feedback ? `<div><div class="small muted">Feedback</div>${richText(s.feedback)}</div>` : ''}</div>${contactHtml()}` : ''}
+        ${s && s.submitted_at ? `<div class="muted small" style="margin:6px 0">Turned in ${esc(fmtDue(s.submitted_at))}</div>` : ''}
+        ${a.accept_text ? `<div class="field" style="margin-top:10px"><label for="w-text">Your answer</label>
+          <textarea id="w-text" rows="6" ${canEdit ? '' : 'readonly'} placeholder="Type your answer here">${esc(s ? s.text_answer || '' : '')}</textarea></div>` : ''}
+        ${a.accept_files ? `<div class="field"><label>Your files <span class="muted small">(${a.allowed_types.map((t) => t === 'pdf' ? 'PDF' : 'photos').join(' or ')}, up to ${a.max_files})</span></label>
+          <div id="w-files" class="chips"></div>
+          ${canEdit ? `<input type="file" id="w-file" accept="${acceptFor(a)}" multiple hidden>
+          <button type="button" class="btn small" id="w-add">+ Add a file or photo</button>` : ''}</div>` : ''}
+        ${canEdit ? `<div class="row" style="justify-content:flex-end"><button class="btn primary" id="w-turnin">${s && s.submitted_at ? 'Turn in again' : 'Turn in'}</button></div>
+          <p class="muted small">You can change your work and turn it in again until your teacher returns it${a.due_at ? ' or the deadline passes' : ''}.${a.late_policy !== 'allow' && a.due_at ? ' ' + esc(latePolicyText(a)) + '.' : ''}</p>`
+        : !me ? '<p class="small">You are not on this class list.</p>'
+        : returned ? '' : '<p class="small"><strong>This assignment is closed.</strong></p>'}
+      </div>`;
+    wireFiles(body);
+    const drawFiles = () => {
+      const box = document.getElementById('w-files'); if (!box) return;
+      box.innerHTML = files.length ? files.map((f, i) => `<span class="chip"><button type="button" class="linklike" data-open="${i}">${/\.pdf$/i.test(f.name) ? '📄' : '🖼️'} ${esc(f.name)}</button>
+        ${f.size ? `<span class="muted">${fmtSize(f.size)}</span>` : ''}${canEdit ? `<button type="button" class="x" data-rm="${i}" aria-label="Remove">×</button>` : ''}</span>`).join('') : '<span class="muted small">No files yet.</span>';
+      box.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => { const f = files[+b.dataset.open]; if (f.path) openFile('submissions', f.path); });
+      box.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => { const f = files.splice(+b.dataset.rm, 1)[0]; if (f.path) removed.push(f.path); drawFiles(); });
+    };
+    drawFiles();
+    if (pv && canEdit) {   // show exactly what the student sees, but nothing can be typed or turned in
+      body.querySelectorAll('#w-text, #w-add, #w-turnin').forEach((x) => { x.disabled = true; });
+      const t = document.getElementById('w-turnin');
+      if (t) t.closest('.row').insertAdjacentHTML('afterend', '<p class="small pv-note">👁 Student view: turning in is off while you preview.</p>');
+      return;
+    }
+    if (!canEdit) return;
+    const fi = document.getElementById('w-file');
+    if (fi) {
+      document.getElementById('w-add').onclick = () => fi.click();
+      fi.onchange = async () => {
+        for (const f0 of fi.files) {
+          if (!allowedFile(a, f0)) { toast(`${f0.name}: this file type isn't allowed here.`); continue; }
+          if (files.length >= a.max_files) { toast(`You can attach up to ${a.max_files} files.`); break; }
+          const f = await shrinkImage(f0);
+          if (f.size > 10 * 1048576) { toast(`${f.name} is larger than 10 MB. Try a smaller file or a photo.`); continue; }
+          files.push({ name: f.name, size: f.size, file: f });
+        }
+        fi.value = ''; drawFiles();
+      };
+    }
+    document.getElementById('w-turnin').onclick = async (e) => {
+      const text = a.accept_text ? document.getElementById('w-text').value.trim() : null;
+      if (!files.length && !text) return toast(a.accept_files && a.accept_text ? 'Add a file or type an answer first.' : a.accept_files ? 'Add at least one file first.' : 'Type your answer first.');
+      const btn = e.target; busy(btn, true, files.some((f) => f.file) ? 'Uploading…' : 'Turning in…');
+      try {
+        const out = [];
+        for (const f of files) {
+          if (!f.file) { out.push(f); continue; }
+          const path = `${c.id}/${a.id}/${me.id}/${crypto.randomUUID()}-${safeName(f.name)}`;
+          const { error } = await sb.storage.from('submissions').upload(path, f.file, { contentType: f.file.type || 'application/octet-stream' });
+          if (error) throw error;
+          out.push({ path, name: f.name, size: f.size });
+        }
+        const rec = { text_answer: text, files: out };
+        const res = s ? await sb.from('submissions').update(rec).eq('id', s.id)
+          : await sb.from('submissions').insert({ ...rec, assignment_id: a.id, roster_id: me.id, class_id: c.id });
+        if (res.error) throw res.error;
+        if (removed.length) await sb.storage.from('submissions').remove(removed);
+        toast('Turned in. Your teacher can see it now.');
+        viewClass(c.id, 'work/' + a.id);
+      } catch (err) { busy(btn, false); toast(friendlyError(err)); }
+    };
+  }
+
+  // Student home: what's due soon
+  async function upcomingHtml() {
+    const soon = new Date(Date.now() + 14 * 864e5).toISOString();
+    const [{ data: asg }, { data: subs }] = await Promise.all([
+      sb.from('assignments').select('id, class_id, title, due_at, points, classes(course, section)')
+        .gte('due_at', new Date(Date.now() - 864e5).toISOString()).lte('due_at', soon).order('due_at').limit(10),
+      sb.from('submissions').select('assignment_id, submitted_at')
+    ]);
+    if (!Array.isArray(asg)) return '';
+    const done = new Set((Array.isArray(subs) ? subs : []).filter((s) => s.submitted_at).map((s) => s.assignment_id));
+    const todo = asg.filter((a) => !done.has(a.id)).slice(0, 5);
+    if (!todo.length) return '';
+    return `<h2>Due soon</h2>${todo.map((a) => `<a class="card link" href="#/class/${a.class_id}/work/${a.id}">
+      <div class="row spread"><div><div class="card-title">${esc(a.title)}</div>
+      <div class="muted small">${a.classes ? esc(a.classes.course + ' – ' + a.classes.section) + ' · ' : ''}${num(a.points)} pts</div></div>
+      <span class="pill ${new Date(a.due_at) < Date.now() ? 'bad' : 'warn'}">${esc(fmtDue(a.due_at))}</span></div></a>`).join('')}`;
+  }
+
+  // =================================================================
+  // GRADEBOOK
+  // =================================================================
+  const TRANS_STANDARD = [[93, '1.00'], [90, '1.25'], [87, '1.50'], [84, '1.75'], [80, '2.00'], [75, '2.25'], [70, '2.50'], [65, '2.75'], [60, '3.00'], [55, '4.00'], [0, '5.00']];
+  const TRANS_MATH10 = [[93, '1.00'], [90, '1.25'], [87, '1.50'], [84, '1.75'], [80, '2.00'], [75, '2.25'], [70, '2.50'], [60, '2.75'], [50, '3.00'], [45, '4.00'], [0, '5.00']];
+  const TEMPLATES = {
+    math10: { label: 'Math 10', trans: TRANS_MATH10, cats: [['Long Exams', 40], ['Group Project', 20], ['Activities & Homework', 25], ['Quizzes', 15]] },
+    math174: { label: 'Math 174', trans: TRANS_STANDARD, cats: [['Long Exams', 60], ['Final Exam', 25], ['Exercises', 15]] },
+    blank: { label: 'Other course (standard table, I\'ll add categories)', trans: TRANS_STANDARD, cats: [] }
+  };
+  const isMath10 = (c) => /^\s*math\s*-?\s*10\s*$/i.test(c.course);
+  const transJson = (t) => t.map(([min, grade]) => ({ min, grade }));
+  const transmute = (p, t) => {
+    if (p === null || p === undefined) return null;
+    const r = Math.round(p * 100) / 100;
+    const hit = [...t].sort((a, b) => b.min - a.min).find((x) => r >= x.min);
+    return hit ? hit.grade : '5.00';
+  };
+  const OVERRIDES = ['INC', 'DRP', '4.00', '5.00'];
+
+  async function classGradebook(c, body) {
+    body.innerHTML = '<div class="muted loading">Loading gradebook…</div>';
+    const [cats, items, scores, roster, overrides, totals] = await Promise.all([
+      sb.from('grade_categories').select('*').eq('class_id', c.id).order('sort_order').order('created_at'),
+      sb.from('grade_items').select('*').eq('class_id', c.id).order('sort_order').order('given_on', { nullsFirst: false }).order('created_at'),
+      sb.from('scores').select('item_id, roster_id, points, excused').eq('class_id', c.id),
+      sb.from('roster').select('id, class_no, student_no, surname, first_name, email').eq('class_id', c.id).eq('status', 'active')
+        .order('class_no', { ascending: true, nullsFirst: false }).order('surname'),
+      sb.from('grade_overrides').select('*').eq('class_id', c.id),
+      sb.rpc('class_grades', { p_class: c.id })
+    ]);
+    if (!body.isConnected) return;
+    const err = [cats, items, scores, roster].find((x) => x.error);
+    if (err) { body.innerHTML = `${errorBox(err.error)}`; return; }
+    const G = { c, cats: cats.data, items: items.data, roster: roster.data, totalsError: totals.error,
+      scores: {}, overrides: Object.fromEntries((overrides.data || []).map((o) => [o.roster_id, o])),
+      totals: Object.fromEntries((totals.data || []).map((t) => [t.roster_id, t])) };
+    for (const s of scores.data) G.scores[s.item_id + '|' + s.roster_id] = s;
+    if (!G.cats.length) return gradebookSetup(G, body, true);
+    drawGradebook(G, body);
+  }
+
+  const bonusTag = (it) => it.bonus === 'overall' ? '<span class="pill gold">+% overall</span>' : it.bonus === 'category' ? '<span class="pill gold">extra credit</span>' : '';
+  function weightSum(cats) { return cats.reduce((a, g) => a + (+g.weight || 0), 0); }
+
+  function drawGradebook(G, body) {
+    const { c, cats, items, roster } = G;
+    const ws = weightSum(cats);
+    const ordered = cats.map((g) => ({ g, its: items.filter((i) => i.category_id === g.id) }));
+    const allItems = ordered.flatMap((x) => x.its);
+    const unreleased = allItems.filter((i) => !i.released).length;
+    const cell = (it, r) => {
+      const s = G.scores[it.id + '|' + r.id];
+      const v = s ? (s.excused ? 'ex' : num(s.points)) : '';
+      return `<td class="sc"><input class="cellin" data-i="${it.id}" data-r="${r.id}" value="${esc(v)}" inputmode="decimal" aria-label="${esc(it.title)} for ${esc(r.surname)}"></td>`;
+    };
+    const finalOf = (r) => { const o = G.overrides[r.id]; const t = G.totals[r.id]; return o ? o.grade : t && t.up_grade ? t.up_grade : '—'; };
+    body.innerHTML = `
+      <div class="row spread gb-bar">
+        <div class="row">
+          <button class="btn small primary" id="gb-add">+ Add item</button>
+          <button class="btn small" id="gb-imp">Import scores</button>
+          <button class="btn small" id="gb-exp">Export</button>
+          <button class="btn small" id="gb-setup">Setup</button>
+        </div>
+        <label class="row release"><input type="checkbox" id="gb-rel" ${c.release_running_grade ? 'checked' : ''}> Students can see their class standing</label>
+      </div>
+      ${G.totalsError ? `<div class="alert bad errbox"><div><strong>Couldn't calculate class standings.</strong> Your scores are safe.<br><span class="small">Details: ${esc(G.totalsError.message || String(G.totalsError))}${G.totalsError.code ? ' (' + esc(G.totalsError.code) + ')' : ''}</span></div><button class="btn small" data-retry>Try again</button></div>` : ''}
+      ${ws > 100 ? `<div class="alert bad">Category weights add up to ${num(ws)}%, more than 100%. Open <strong>Setup</strong> to fix them.</div>`
+        : ws < 100 ? `<div class="alert info small">Your categories add up to <strong>${num(ws)}%</strong> of the final grade (e.g. the lab part only). Class standings are computed out of that ${num(ws)}%, then transmuted.</div>` : ''}
+      ${unreleased ? `<div class="row spread card" style="padding:10px 14px"><span class="small">${unreleased} item${unreleased > 1 ? 's are' : ' is'} hidden from students (👁 = visible)</span><button class="btn small" id="gb-relall">Release all</button></div>` : ''}
+      <input type="file" id="gb-file" accept=".csv,.xlsx,.xls,.txt" hidden>
+      ${allItems.length ? '' : '<div class="empty" style="margin-bottom:12px">No items yet. Tap <strong>+ Add item</strong> (e.g. "Long Exam 1") or <strong>Import scores</strong> from TsekMate.</div>'}
+      <div class="table-wrap gb"><table class="tbl gbt">
+        <thead>
+          <tr class="cats"><th class="stick" rowspan="2">Student</th>
+            ${ordered.map(({ g, its }) => `<th colspan="${Math.max(1, its.length)}" class="cat">${esc(g.name)} <span class="muted">${num(g.weight)}%</span></th>`).join('')}
+            <th rowspan="2" class="tot">Standing</th><th rowspan="2" class="tot">Grade</th></tr>
+          <tr>${ordered.map(({ its }) => its.length ? its.map((it) => `<th class="item" data-item="${it.id}" title="Tap to edit">
+              <div>${esc(it.title)}</div><div class="muted small">${it.bonus === 'overall' ? 'up to +' + num(it.max_points) + '%' : (it.bonus ? '+' : '/') + num(it.max_points)} ${it.released ? '👁' : '🔒'}</div>${bonusTag(it)}</th>`).join('')
+              : '<th class="item muted small">—</th>').join('')}</tr>
+        </thead>
+        <tbody>${roster.map((r) => `<tr>
+          <td class="stick"><button class="linklike name" data-stu="${r.id}">${esc(r.class_no ?? '')} ${esc(r.surname)}</button><div class="muted tiny">${esc(r.first_name)}</div></td>
+          ${ordered.map(({ its }) => its.length ? its.map((it) => cell(it, r)).join('') : '<td></td>').join('')}
+          <td class="tot" data-pct="${r.id}">${G.totals[r.id] && G.totals[r.id].percent !== null ? num(G.totals[r.id].percent) : '—'}</td>
+          <td class="tot" data-gr="${r.id}"><strong>${esc(finalOf(r))}</strong></td></tr>`).join('')}</tbody>
+      </table></div>
+      <p class="muted small">Type a score and move on; it saves by itself. Type <strong>ex</strong> to excuse a student. <strong>Class standing</strong> counts only categories that already have scores (e.g. before the project, it is out of the other 80%), then transmutes. Blank scores are ${c.missing_policy === 'zero' ? 'counted as 0' : 'left out'} (change in Setup). Students see a standing from released items only.</p>
+      <dialog id="gb-dlg" class="wide"></dialog>`;
+
+    // --- typing scores ---
+    let recalcT = null;
+    const recalc = () => { clearTimeout(recalcT); recalcT = setTimeout(async () => {
+      const { data, error } = await sb.rpc('class_grades', { p_class: c.id });
+      if (error) return toast("Couldn't update standings: " + (error.message || error));
+      (data || []).forEach((t) => {
+        G.totals[t.roster_id] = t;
+        const p = body.querySelector(`[data-pct="${t.roster_id}"]`); if (p) p.textContent = t.percent !== null ? num(t.percent) : '—';
+        const g = body.querySelector(`[data-gr="${t.roster_id}"]`); if (g) g.innerHTML = `<strong>${esc(t.override || t.up_grade || '—')}</strong>`;
+      });
+    }, 700); };
+    body.querySelectorAll('.cellin').forEach((inp) => {
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const all = [...body.querySelectorAll(`.cellin[data-i="${inp.dataset.i}"]`)];
+          const k = all.indexOf(inp) + (e.key === 'ArrowUp' ? -1 : 1);
+          if (all[k]) all[k].focus(); else inp.blur();
+        }
+      });
+      inp.addEventListener('focus', () => inp.select());
+      inp.addEventListener('change', async () => {
+        const it = items.find((x) => x.id === inp.dataset.i);
+        const key = inp.dataset.i + '|' + inp.dataset.r;
+        const raw = inp.value.trim().toLowerCase();
+        let res;
+        if (raw === '') res = await sb.from('scores').delete().eq('item_id', inp.dataset.i).eq('roster_id', inp.dataset.r);
+        else if (raw === 'ex' || raw === 'x') res = await sb.from('scores').upsert({ item_id: inp.dataset.i, roster_id: inp.dataset.r, class_id: c.id, points: null, excused: true, updated_at: new Date().toISOString() });
+        else {
+          const v = parseFloat(raw);
+          if (!(v >= 0)) { inp.classList.add('bad'); return toast('Type a number, "ex", or leave blank.'); }
+          if (v > it.max_points) toast(it.bonus === 'overall' ? `Note: +${num(v)}% is more than the +${num(it.max_points)}% you set (saved anyway).`
+            : it.bonus ? `Note: ${num(v)} is more than the ${num(it.max_points)} extra-credit points you set (saved anyway).`
+            : `Note: ${num(v)} is more than the ${num(it.max_points)} points (saved as bonus).`);
+          res = await sb.from('scores').upsert({ item_id: inp.dataset.i, roster_id: inp.dataset.r, class_id: c.id, points: v, excused: false, updated_at: new Date().toISOString() });
+        }
+        if (res.error) { inp.classList.add('bad'); return toast(friendlyError(res.error)); }
+        inp.classList.remove('bad'); inp.classList.add('saved'); setTimeout(() => inp.classList.remove('saved'), 900);
+        if (raw === '') delete G.scores[key]; else G.scores[key] = { points: raw === 'ex' || raw === 'x' ? null : parseFloat(raw), excused: raw === 'ex' || raw === 'x' };
+        recalc();
+      });
+    });
+
+    document.getElementById('gb-rel').onchange = async (e) => {
+      const { error } = await sb.from('classes').update({ release_running_grade: e.target.checked }).eq('id', c.id);
+      if (error) { e.target.checked = !e.target.checked; return toast(friendlyError(error)); }
+      c.release_running_grade = e.target.checked;
+      toast(e.target.checked ? 'Students can now see their class standing' : 'Class standing hidden from students');
+    };
+    const ra = document.getElementById('gb-relall');
+    if (ra) ra.onclick = async () => {
+      if (!confirm(`Release all ${unreleased} hidden item${unreleased > 1 ? 's' : ''}? Each student will see only their own scores.`)) return;
+      const { error } = await sb.from('grade_items').update({ released: true }).eq('class_id', c.id).eq('released', false);
+      if (error) return toast(friendlyError(error));
+      toast('Released'); classGradebook(c, body);
+    };
+    document.getElementById('gb-add').onclick = () => itemDialog(G, null, body);
+    body.querySelectorAll('[data-item]').forEach((th) => th.onclick = () => itemDialog(G, items.find((i) => i.id === th.dataset.item), body));
+    body.querySelectorAll('[data-stu]').forEach((b) => b.onclick = () => studentGradeDialog(G, roster.find((r) => r.id === b.dataset.stu), body));
+    document.getElementById('gb-setup').onclick = () => gradebookSetup(G, body, false);
+    document.getElementById('gb-exp').onclick = () => exportGradebook(G);
+    const gf = document.getElementById('gb-file');
+    document.getElementById('gb-imp').onclick = () => gf.click();
+    gf.onchange = () => { if (gf.files[0]) importScores(G, gf.files[0], body); gf.value = ''; };
+  }
+
+  // ---------- add / edit an item ----------
+  async function itemDialog(G, it, body) {
+    const { c, cats } = G;
+    const dlg = document.getElementById('gb-dlg');
+    dlg.innerHTML = `
+      <form method="dialog" id="it-form">
+        <h2 style="margin-top:0">${it ? 'Edit item' : 'Add a graded item'}</h2>
+        <div class="field"><label for="i-title">Name</label><input id="i-title" type="text" required value="${esc(it ? it.title : '')}" placeholder="e.g. Long Exam 1"></div>
+        <div class="field"><label>Type</label>
+          <label class="row" style="font-weight:500;margin:0 0 4px"><input type="radio" name="ikind" value="" ${!it || !it.bonus ? 'checked' : ''}> Regular graded item</label>
+          <label class="row" style="font-weight:500;margin:0 0 4px"><input type="radio" name="ikind" value="category" ${it && it.bonus === 'category' ? 'checked' : ''}> Extra credit in a category <span class="muted small">(points added without raising the category's total)</span></label>
+          <label class="row" style="font-weight:500;margin:0"><input type="radio" name="ikind" value="overall" ${it && it.bonus === 'overall' ? 'checked' : ''}> Extra credit on the overall standing <span class="muted small">(the score is % points added, e.g. 2 = +2%)</span></label></div>
+        <div class="grid2">
+          <div class="field" id="i-cat-f"><label for="i-cat">Category</label><select id="i-cat">${cats.map((g) => `<option value="${g.id}" ${it && it.category_id === g.id ? 'selected' : ''}>${esc(g.name)} (${num(g.weight)}%)</option>`).join('')}</select></div>
+          <div class="field"><label for="i-max" id="i-max-l">Total points</label><input id="i-max" type="text" inputmode="decimal" required value="${it ? num(it.max_points) : ''}" placeholder="e.g. 50"></div>
+          <div class="field"><label for="i-date">Date (optional)</label><input id="i-date" type="date" value="${it && it.given_on ? it.given_on : ''}"></div>
+        </div>
+        <label class="row" style="font-weight:500"><input type="checkbox" id="i-rel" ${it && it.released ? 'checked' : ''}> Students can see their score for this item</label>
+        ${it ? '' : `<div style="margin-top:10px">${await classPickerHtml([c.id])}<p class="muted small" style="margin-top:-6px">In other classes it goes into the category with the same name (created if missing).</p></div>`}
+        <div class="row spread" style="margin-top:12px">
+          ${it ? '<button type="button" class="btn ghost" id="i-del" style="color:var(--bad)">Delete item</button>' : '<span></span>'}
+          <div class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" id="i-save" value="ok">${it ? 'Save' : 'Add'}</button></div>
+        </div>
+      </form>`;
+    const getClasses = it ? () => [c.id] : wirePicker(dlg);
+    const kind = () => dlg.querySelector('input[name=ikind]:checked').value || null;
+    const syncKind = () => {
+      const k = kind();
+      document.getElementById('i-cat-f').hidden = k === 'overall';
+      document.getElementById('i-max-l').textContent = k === 'overall' ? 'Most a student can get (%)' : k === 'category' ? 'Extra-credit points (most a student can get)' : 'Total points';
+      document.getElementById('i-max').placeholder = k === 'overall' ? 'e.g. 5' : k === 'category' ? 'e.g. 3' : 'e.g. 50';
+    };
+    dlg.querySelectorAll('input[name=ikind]').forEach((r) => { r.onchange = syncKind; }); syncKind();
+    dlg.showModal();
+    if (it) document.getElementById('i-del').onclick = async () => {
+      if (!confirm(`Delete "${it.title}" and all its scores from this class? This cannot be undone.`)) return;
+      const { error } = await sb.from('grade_items').delete().eq('id', it.id);
+      if (error) return toast(friendlyError(error));
+      dlg.close(); toast('Item deleted'); classGradebook(c, body);
+    };
+    document.getElementById('it-form').addEventListener('submit', async (e) => {
+      if (e.submitter && e.submitter.value === 'cancel') return;
+      e.preventDefault();
+      const btn = document.getElementById('i-save');
+      try {
+        const max = parseFloat(document.getElementById('i-max').value);
+        if (!(max > 0)) throw new Error('Total points must be more than 0.');
+        const rec = { title: document.getElementById('i-title').value.trim(), max_points: max, bonus: kind(),
+          given_on: document.getElementById('i-date').value || null, released: document.getElementById('i-rel').checked };
+        const catId = document.getElementById('i-cat').value;
+        busy(btn, true, 'Saving…');
+        if (it) {
+          const { error } = await sb.from('grade_items').update({ ...rec, category_id: catId }).eq('id', it.id); if (error) throw error;
+        } else {
+          const cat = cats.find((g) => g.id === catId);
+          for (const k of getClasses()) {
+            let cid = catId;
+            if (k !== c.id) cid = await categoryByName(k, cat);
+            const { error } = await sb.from('grade_items').insert({ ...rec, class_id: k, category_id: cid, sort_order: Math.floor(Date.now() / 1000) });
+            if (error) throw error;
+          }
+        }
+        dlg.close(); toast(it ? 'Saved' : 'Added'); classGradebook(c, body);
+      } catch (err) { toast(friendlyError(err)); } finally { busy(btn, false); }
+    });
+  }
+
+  async function categoryByName(classId, cat) {
+    const { data } = await sb.from('grade_categories').select('id, name').eq('class_id', classId);
+    const hit = (data || []).find((g) => g.name.trim().toLowerCase() === cat.name.trim().toLowerCase());
+    if (hit) return hit.id;
+    const { data: g, error } = await sb.from('grade_categories').insert({ class_id: classId, name: cat.name, weight: cat.weight,
+      method: cat.method, drop_lowest: cat.drop_lowest, sort_order: cat.sort_order }).select('id').single();
+    if (error) throw error;
+    return g.id;
+  }
+
+  // ---------- setup: categories, weights, transmutation ----------
+  async function gradebookSetup(G, body, first) {
+    const { c } = G;
+    let cats = G.cats.map((g) => ({ ...g }));
+    let trans = (c.transmutation || []).map((t) => [t.min, t.grade]).sort((a, b) => b[0] - a[0]);
+    const suggested = isMath10(c) ? 'math10' : /174/.test(c.course) ? 'math174' : 'blank';
+    const host = first ? body : document.getElementById('gb-dlg');
+    const draw = async () => {
+      host.innerHTML = `
+        <form ${first ? '' : 'method="dialog"'} id="su-form" class="${first ? 'card' : ''}">
+          <h2 style="margin-top:0">${first ? 'Set up this gradebook' : 'Gradebook setup'}</h2>
+          <div class="field"><label>Start from a template</label>
+            <div class="row">${Object.entries(TEMPLATES).map(([k, t]) => `<button type="button" class="btn small ${k === suggested ? 'primary' : ''}" data-tpl="${k}">${esc(t.label)}</button>`).join('')}</div>
+            <p class="muted small">A template fills in the categories and the transmutation table below. You can still change them.</p></div>
+          <div class="field"><label>Categories and weights</label>
+            <div class="cat-ed">${cats.map((g, i) => `<div class="row cat-row" data-k="${i}">
+              <input type="text" class="c-name" value="${esc(g.name)}" placeholder="Category" style="flex:2;min-width:130px">
+              <span class="row" style="flex:0 0 auto;gap:4px"><input type="text" class="c-w" value="${num(g.weight)}" inputmode="decimal" style="width:70px">%</span>
+              <select class="c-m" style="width:auto;flex:1;min-width:120px"><option value="points" ${g.method !== 'average' ? 'selected' : ''}>Total points</option><option value="average" ${g.method === 'average' ? 'selected' : ''}>Average of items</option></select>
+              <label class="row small drop-opt" title="Off = every score counts"><input type="checkbox" class="c-dx" ${+g.drop_lowest > 0 ? 'checked' : ''}
+                onchange="this.parentNode.querySelector('.c-dn').hidden = !this.checked"> Drop lowest
+                <span class="c-dn row" style="gap:4px" ${+g.drop_lowest > 0 ? '' : 'hidden'}><input type="text" class="c-d" value="${+g.drop_lowest > 0 ? g.drop_lowest : 1}" inputmode="numeric" style="width:42px"> score(s)</span></label>
+              <button type="button" class="x" data-rmcat="${i}" aria-label="Remove">×</button></div>`).join('')}</div>
+            <div class="row spread"><button type="button" class="btn small ghost" id="su-addcat">+ Add category</button><span class="small" id="su-sum"></span></div>
+            <p class="muted small">"Total points" adds up all scores in the category (a 50-point exam counts more than a 20-point one). "Average of items" gives each item equal weight.
+              Every score counts unless you tick <strong>Drop lowest</strong> for a category (for example, to drop each student's worst quiz).</p></div>
+          <div class="field"><label>Transmutation (lowest % for each grade)</label>
+            <div class="trans">${trans.map(([m, gr], i) => `<div class="row"><input type="text" class="t-g" value="${esc(gr)}" style="width:70px"> from <input type="text" class="t-m" value="${num(m)}" inputmode="decimal" style="width:70px">%</div>`).join('')}</div>
+            <p class="muted small">Percentages are cut to 2 decimals, never rounded up: 92.999 counts as 92.99 (so 1.00 needs a full 93).</p></div>
+          <div class="field"><label>Blank scores</label>
+            <label class="row" style="font-weight:500;margin:0 0 4px"><input type="radio" name="mp" value="exclude" ${c.missing_policy !== 'zero' ? 'checked' : ''}> Leave them out until I enter a score (running grade "so far")</label>
+            <label class="row" style="font-weight:500;margin:0"><input type="radio" name="mp" value="zero" ${c.missing_policy === 'zero' ? 'checked' : ''}> Count them as 0</label></div>
+          ${first ? '' : `<details><summary class="small">Also apply this setup to other classes…</summary>${await classPickerHtml([])}
+            <p class="muted small">Copies the categories (matched by name), weights and transmutation. Scores and items are not copied.</p></details>`}
+          <div class="row" style="justify-content:flex-end;margin-top:12px">
+            ${first ? '' : '<button class="btn" value="cancel" formnovalidate>Cancel</button>'}
+            <button class="btn primary" id="su-save" value="ok">Save setup</button></div>
+        </form>`;
+      const sum = () => { const s = [...host.querySelectorAll('.c-w')].reduce((a, i) => a + (parseFloat(i.value) || 0), 0);
+        const el = document.getElementById('su-sum'); el.textContent = s === 100 ? 'Total: 100%' : s < 100 ? `Total: ${num(s)}% (standings are computed out of this)` : `Total: ${num(s)}% (more than 100%)`; el.style.color = s > 100 ? 'var(--bad)' : s === 100 ? 'var(--ok)' : 'var(--muted)'; };
+      host.querySelectorAll('.c-w').forEach((i) => i.oninput = sum); sum();
+      host.querySelectorAll('[data-tpl]').forEach((b) => b.onclick = () => {
+        read(); const t = TEMPLATES[b.dataset.tpl];
+        if (cats.length && t.cats.length && !confirm('Replace these categories with the template? Categories that already have items are kept.')) return;
+        if (t.cats.length) {
+          const keep = cats.filter((g) => g.id && G.items.some((i) => i.category_id === g.id));
+          cats = t.cats.map(([name, weight], i) => { const old = keep.find((g) => g.name.toLowerCase() === name.toLowerCase());
+            return old ? { ...old, weight, sort_order: i * 10 } : { name, weight, method: 'points', drop_lowest: 0, sort_order: i * 10 }; });
+          keep.filter((g) => !cats.includes(g) && !cats.some((x) => x.id === g.id)).forEach((g) => cats.push({ ...g, weight: 0 }));
+        }
+        trans = t.trans.map((x) => [...x]); draw();
+      });
+      host.querySelectorAll('[data-rmcat]').forEach((b) => b.onclick = () => {
+        read(); const g = cats[+b.dataset.rmcat];
+        if (g.id && G.items.some((i) => i.category_id === g.id)) return toast('This category has items. Move or delete its items first.');
+        cats.splice(+b.dataset.rmcat, 1); draw();
+      });
+      document.getElementById('su-addcat').onclick = () => { read(); cats.push({ name: '', weight: 0, method: 'points', drop_lowest: 0 }); draw(); };
+      const getClasses = first ? () => [] : wirePicker(host);
+      document.getElementById('su-form').addEventListener('submit', async (e) => {
+        if (e.submitter && e.submitter.value === 'cancel') return;
+        e.preventDefault(); read();
+        const btn = document.getElementById('su-save');
+        try {
+          if (!cats.length) throw new Error('Add at least one category.');
+          if (cats.some((g) => !g.name.trim())) throw new Error('Every category needs a name.');
+          const s = weightSum(cats);
+          if (s > 100 && !confirm(`The weights add up to ${num(s)}%, more than 100%. Save anyway?`)) return;
+          const tj = transJson(trans.filter(([m, g]) => g && !isNaN(m)));
+          if (!tj.length) throw new Error('The transmutation table is empty.');
+          busy(btn, true, 'Saving…');
+          await saveSetup(c.id, cats, tj, host.querySelector('input[name=mp]:checked').value, false);
+          const others = getClasses().filter((x) => x !== c.id);
+          for (const k of others) await saveSetup(k, cats, tj, null, true);
+          if (!first) host.close();
+          toast('Setup saved'); viewClass(c.id, 'grades');
+        } catch (err) { busy(btn, false); toast(friendlyError(err)); }
+      });
+    };
+    const read = () => {
+      const rows = [...host.querySelectorAll('.cat-row')];
+      cats = rows.map((row, i) => ({ ...cats[+row.dataset.k], name: row.querySelector('.c-name').value.trim(),
+        weight: parseFloat(row.querySelector('.c-w').value) || 0, method: row.querySelector('.c-m').value,
+        drop_lowest: row.querySelector('.c-dx').checked ? Math.max(1, parseInt(row.querySelector('.c-d').value, 10) || 1) : 0, sort_order: i * 10 }));
+      trans = [...host.querySelectorAll('.trans .row')].map((r) => [parseFloat(r.querySelector('.t-m').value), r.querySelector('.t-g').value.trim()]);
+    };
+    if (first && !cats.length) { const t = TEMPLATES[suggested]; cats = t.cats.map(([name, weight], i) => ({ name, weight, method: 'points', drop_lowest: 0, sort_order: i * 10 })); trans = t.trans.map((x) => [...x]); }
+    await draw();
+    if (!first) host.showModal();
+  }
+
+  // Saves categories + transmutation for one class. byName: match categories by name (copying to another class).
+  async function saveSetup(classId, cats, trans, missing, byName) {
+    const upd = { transmutation: trans }; if (missing) upd.missing_policy = missing;
+    const { error } = await sb.from('classes').update(upd).eq('id', classId); if (error) throw error;
+    const { data: existing } = await sb.from('grade_categories').select('id, name').eq('class_id', classId);
+    const keep = [];
+    for (const g of cats) {
+      const rec = { name: g.name, weight: g.weight, method: g.method || 'points', drop_lowest: g.drop_lowest || 0, sort_order: g.sort_order || 0 };
+      const id = byName ? ((existing || []).find((x) => x.name.trim().toLowerCase() === g.name.trim().toLowerCase()) || {}).id : g.id;
+      if (id) { const r = await sb.from('grade_categories').update(rec).eq('id', id); if (r.error) throw r.error; keep.push(id); }
+      else { const r = await sb.from('grade_categories').insert({ ...rec, class_id: classId }).select('id').single(); if (r.error) throw r.error; keep.push(r.data.id); }
+    }
+    if (byName) return;
+    let del = (existing || []).map((x) => x.id).filter((id) => !keep.includes(id));
+    if (del.length) {   // never delete a category that still has items
+      const { data: used } = await sb.from('grade_items').select('category_id').in('category_id', del);
+      del = del.filter((id) => !(used || []).some((u) => u.category_id === id));
+      if (del.length) await sb.from('grade_categories').delete().in('id', del);
+    }
+  }
+
+  // ---------- one student: breakdown + override ----------
+  function studentGradeDialog(G, r, body) {
+    const { c } = G;
+    const t = G.totals[r.id]; const o = G.overrides[r.id];
+    const dlg = document.getElementById('gb-dlg');
+    dlg.innerHTML = `
+      <form method="dialog" id="sg-form">
+        <h2 style="margin:0">${esc(r.surname)}${r.first_name ? ', ' + esc(r.first_name) : ''}</h2>
+        <div class="muted small">${esc([r.class_no ? 'Class no. ' + r.class_no : '', r.student_no, r.email].filter(Boolean).join(' · '))}</div>
+        <div class="grade-box" style="margin-top:12px"><div class="big">${t && t.percent !== null ? num(t.percent) + '%' : '—'}</div>
+          <div>Class standing, transmuted: <strong>${esc(t && t.up_grade ? t.up_grade : '—')}</strong>${t && +t.bonus ? `<br>Includes <strong>+${num(t.bonus)}%</strong> overall extra credit` : ''}${o ? `<br>Final grade set by you: <strong>${esc(o.grade)}</strong>` : ''}
+          ${coversText(G.cats, t && t.breakdown)}</div></div>
+        ${t && t.breakdown && t.breakdown.length ? `<table class="tbl" style="margin-bottom:12px"><tbody>${t.breakdown.map((b) => `<tr><td>${esc(b.category)}${+b.bonus ? ` <span class="pill gold">+${num(b.bonus)} extra</span>` : ''}</td><td class="muted">${num(b.weight)}%</td><td><strong>${num(b.percent)}%</strong></td></tr>`).join('')}</tbody></table>` : ''}
+        <div class="field"><label for="sg-ov">Final grade override</label>
+          <select id="sg-ov"><option value="">None (use computed grade)</option>${OVERRIDES.map((x) => `<option ${o && o.grade === x ? 'selected' : ''}>${x}</option>`).join('')}
+            ${o && !OVERRIDES.includes(o.grade) ? `<option selected>${esc(o.grade)}</option>` : ''}<option value="__other">Other…</option></select></div>
+        <div class="field"><label for="sg-note">Note (only you see this)</label><input id="sg-note" type="text" value="${esc(o ? o.note || '' : '')}" placeholder="e.g. Missed Long Exam 2, medical"></div>
+        <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Close</button><button class="btn primary" value="ok">Save</button></div>
+      </form>`;
+    dlg.showModal();
+    document.getElementById('sg-form').addEventListener('submit', async (e) => {
+      if (e.submitter && e.submitter.value === 'cancel') return;
+      e.preventDefault();
+      let g = document.getElementById('sg-ov').value;
+      if (g === '__other') { g = (prompt('Final grade to show, e.g. 3.00') || '').trim(); if (!g) return; }
+      const note = document.getElementById('sg-note').value.trim() || null;
+      const res = g ? await sb.from('grade_overrides').upsert({ roster_id: r.id, class_id: c.id, grade: g, note, updated_at: new Date().toISOString() })
+        : await sb.from('grade_overrides').delete().eq('roster_id', r.id);
+      if (res.error) return toast(friendlyError(res.error));
+      dlg.close(); toast('Saved'); classGradebook(c, body);
+    });
+  }
+
+  // Which categories the standing is based on, e.g. "Based on Long Exams, Quizzes (55% of the grade). Not yet: Group Project."
+  function coversText(cats, breakdown) {
+    if (!breakdown || !breakdown.length) return '';
+    const inc = breakdown.map((b) => b.category);
+    const w = breakdown.reduce((a, b) => a + (+b.weight || 0), 0);
+    const total = weightSum(cats);
+    const notYet = cats.filter((g) => +g.weight > 0 && !inc.includes(g.name)).map((g) => g.name);
+    return `<div class="muted small">Based on ${esc(inc.join(', '))} (${num(w)}%${total && total !== 100 ? ' of ' + num(total) + '%' : ' of the grade'}).${notYet.length ? ' Not yet included: ' + esc(notYet.join(', ')) + '.' : ''}</div>`;
+  }
+
+  // ---------- export ----------
+  function exportGradebook(G) {
+    const { c, cats, items, roster } = G;
+    const ordered = cats.flatMap((g) => items.filter((i) => i.category_id === g.id).map((i) => ({ i, g })));
+    const head = ['Class no.', 'Student no.', 'Surname', 'First name', 'UP email',
+      ...ordered.map(({ i }) => i.bonus === 'overall' ? `${i.title} (extra credit, +% overall)` : i.bonus ? `${i.title} (extra credit, up to ${num(i.max_points)})` : `${i.title} (/${num(i.max_points)})`),
+      ...cats.map((g) => `${g.name} % (${num(g.weight)}%)`), 'Overall extra credit %', 'Class standing %', 'Weight covered %', 'Transmuted', 'Final grade'];
+    const rows = roster.map((r) => {
+      const t = G.totals[r.id] || {}; const bd = t.breakdown || [];
+      return [r.class_no ?? '', r.student_no ?? '', r.surname, r.first_name, r.email,
+        ...ordered.map(({ i }) => { const s = G.scores[i.id + '|' + r.id]; return s ? (s.excused ? 'EX' : s.points) : ''; }),
+        ...cats.map((g) => { const b = bd.find((x) => x.category === g.name); return b ? b.percent : ''; }),
+        +t.bonus || '', t.percent ?? '', bd.reduce((a, b) => a + (+b.weight || 0), 0) || '', t.up_grade ?? '', (G.overrides[r.id] || {}).grade || t.up_grade || ''];
+    });
+    const name = `${c.course} ${c.section} gradebook ${new Date().toISOString().slice(0, 10)}`;
+    const dlg = document.getElementById('gb-dlg');
+    dlg.innerHTML = `<h2 style="margin-top:0">Export gradebook</h2><p class="small">Includes every item, category percentages, running grade and final grade for ${roster.length} students.</p>
+      <div class="row"><button class="btn primary" id="ex-xlsx">Excel (.xlsx)</button><button class="btn" id="ex-csv">CSV</button><button class="btn ghost" id="ex-close">Close</button></div>`;
+    dlg.showModal();
+    document.getElementById('ex-close').onclick = () => dlg.close();
+    document.getElementById('ex-csv').onclick = () => { downloadCsv(name + '.csv', [head, ...rows]); dlg.close(); };
+    document.getElementById('ex-xlsx').onclick = async () => {
+      try {
+        await loadXlsx();
+        const ws = window.XLSX.utils.aoa_to_sheet([head, ...rows]);
+        ws['!cols'] = head.map((h, k) => ({ wch: k < 5 ? [8, 12, 18, 22, 28][k] : 12 }));
+        const wb = window.XLSX.utils.book_new(); window.XLSX.utils.book_append_sheet(wb, ws, 'Gradebook');
+        window.XLSX.writeFile(wb, name + '.xlsx'); dlg.close();
+      } catch (err) { toast(friendlyError(err)); }
+    };
+  }
+
+  // ---------- import scores (TsekMate "Scores CSV" or any sheet) ----------
+  async function importScores(G, file, body) {
+    const { c, cats, items, roster } = G;
+    let rows;
+    try { rows = await readTable(file); } catch (e) { return toast(e.message); }
+    const hIdx = rows.slice(0, 6).findIndex((r) => r.some((x) => /score|points|mark/i.test(x)));
+    if (hIdx < 0) return toast('No "Score" column found. TsekMate\'s "Scores CSV" works directly.');
+    const H = rows[hIdx].map((x) => String(x).trim().toLowerCase());
+    const col = (re) => H.findIndex((x) => re.test(x));
+    const ci = { sec: col(/^section$/), no: col(/class\s*no|^no\.?$|^cn$/), name: col(/^name$|student/), email: col(/mail/),
+      score: col(/^score$|^points?$|^raw/), out: col(/out\s*of|^total|^max/) };
+    if (ci.score < 0) ci.score = col(/score|points/);
+    const squash = (t) => String(t || '').replace(/[\s–\-_]+/g, '').toUpperCase();
+    const data = rows.slice(hIdx + 1).filter((r) => r.some((x) => String(x).trim()));
+    const byEmail = Object.fromEntries(roster.map((r) => [r.email, r]));
+    const byNo = Object.fromEntries(roster.filter((r) => r.class_no !== null).map((r) => [r.class_no, r]));
+    let otherSec = 0; const matched = []; const unmatched = [];
+    let outOf = null;
+    for (const r of data) {
+      if (ci.sec >= 0 && String(r[ci.sec]).trim() && squash(r[ci.sec]) !== squash(c.section)) { otherSec++; continue; }
+      const sc = parseFloat(String(r[ci.score]).trim());
+      if (ci.out >= 0 && !outOf) outOf = parseFloat(r[ci.out]) || null;
+      const em = ci.email >= 0 ? String(r[ci.email]).trim().toLowerCase() : '';
+      const no = ci.no >= 0 ? parseInt(String(r[ci.no]).trim(), 10) : NaN;
+      const who = (em && byEmail[em]) || (!isNaN(no) && byNo[no]) || null;
+      const label = [!isNaN(no) ? '#' + no : '', ci.name >= 0 ? r[ci.name] : '', em].filter(Boolean).join(' ');
+      if (!who || isNaN(sc)) unmatched.push({ label, why: isNaN(sc) ? 'no score' : 'not on the class list' });
+      else matched.push({ who, sc, nameInFile: ci.name >= 0 ? String(r[ci.name]).trim() : '' });
+    }
+    const dlg = document.getElementById('gb-dlg');
+    const guess = file.name.replace(/\.[^.]+$/, '').replace(/^(CheckUP|TsekMate)(beta)?-/i, '').replace(/-scores?$/i, '').replace(/-/g, ' ');
+    const nameWarn = matched.filter((m) => m.nameInFile && !m.nameInFile.toUpperCase().includes(m.who.surname.toUpperCase().split(' ')[0]));
+    dlg.innerHTML = `
+      <form method="dialog" id="im-form">
+        <h2 style="margin-top:0">Import scores: ${esc(file.name)}</h2>
+        <p class="small"><strong>${matched.length}</strong> matched to ${esc(c.course)} – ${esc(c.section)}${otherSec ? ` · ${otherSec} from other sections skipped` : ''}${unmatched.length ? ` · <span style="color:var(--bad)">${unmatched.length} not matched</span>` : ''}.</p>
+        ${unmatched.length ? `<details class="small"><summary>Show rows not matched</summary><ul>${unmatched.slice(0, 50).map((u) => `<li>${esc(u.label)}: ${esc(u.why)}</li>`).join('')}</ul></details>` : ''}
+        ${nameWarn.length ? `<div class="alert bad small">${nameWarn.length} name${nameWarn.length > 1 ? 's' : ''} in the file don't match the class list for the same class no. (e.g. ${esc(nameWarn[0].nameInFile)} → ${esc(nameWarn[0].who.surname)}). Check that the class numbers in TsekMate match KlasMate before importing.</div>` : ''}
+        <div class="field"><label>Put the scores in</label>
+          <select id="im-target"><option value="__new">A new item…</option>${items.map((i) => `<option value="${i.id}">${esc(i.title)} (/${num(i.max_points)})</option>`).join('')}</select></div>
+        <div id="im-new" class="grid2">
+          <div class="field"><label for="im-title">Item name</label><input id="im-title" type="text" value="${esc(guess)}"></div>
+          <div class="field"><label for="im-max">Total points</label><input id="im-max" type="text" inputmode="decimal" value="${outOf ? num(outOf) : ''}"></div>
+          <div class="field"><label for="im-cat">Category</label><select id="im-cat">${cats.map((g) => `<option value="${g.id}" ${/quiz|exam/i.test(guess) && new RegExp(/quiz/i.test(guess) ? 'quiz' : 'exam', 'i').test(g.name) ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
+        </div>
+        <p class="muted small">Existing scores for the same students in that item are replaced. Students see them only after you release the item.</p>
+        <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancel</button>
+          <button class="btn primary" id="im-go" value="ok" ${matched.length ? '' : 'disabled'}>Import ${matched.length} score${matched.length === 1 ? '' : 's'}</button></div>
+      </form>`;
+    dlg.showModal();
+    const tgt = document.getElementById('im-target');
+    tgt.onchange = () => { document.getElementById('im-new').hidden = tgt.value !== '__new'; };
+    document.getElementById('im-form').addEventListener('submit', async (e) => {
+      if (e.submitter && e.submitter.value === 'cancel') return;
+      e.preventDefault();
+      const btn = document.getElementById('im-go');
+      try {
+        let itemId = tgt.value;
+        busy(btn, true, 'Importing…');
+        if (itemId === '__new') {
+          const max = parseFloat(document.getElementById('im-max').value);
+          if (!(max > 0)) throw new Error('Enter the total points.');
+          const { data, error } = await sb.from('grade_items').insert({ class_id: c.id, category_id: document.getElementById('im-cat').value,
+            title: document.getElementById('im-title').value.trim() || guess, max_points: max, released: false, sort_order: Math.floor(Date.now() / 1000) }).select('id').single();
+          if (error) throw error;
+          itemId = data.id;
+        }
+        const { error } = await sb.from('scores').upsert(matched.map((m) => ({ item_id: itemId, roster_id: m.who.id, class_id: c.id, points: m.sc, excused: false, updated_at: new Date().toISOString() })));
+        if (error) throw error;
+        dlg.close(); toast(`${matched.length} scores imported`); classGradebook(c, body);
+      } catch (err) { busy(btn, false); toast(friendlyError(err)); }
+    });
+  }
+
+  // =================================================================
+  // MY GRADES (student)
+  // =================================================================
+  async function myGrades(c, body) {
+    body.innerHTML = '<div class="muted loading">Loading your grades…</div>';
+    const pv = state.preview;
+    const rid = pv ? pv.rosterId : null;
+    const [cats, items, scores, run] = await Promise.all([
+      sb.from('grade_categories').select('*').eq('class_id', c.id).order('sort_order').order('created_at'),
+      sb.from('grade_items').select('*').eq('class_id', c.id).order('sort_order').order('created_at'),
+      pv ? (rid ? sb.from('scores').select('item_id, points, excused').eq('class_id', c.id).eq('roster_id', rid) : Promise.resolve({ data: [] }))
+        : sb.from('scores').select('item_id, points, excused').eq('class_id', c.id),
+      pv ? (rid ? sb.from('grade_overrides').select('grade').eq('roster_id', rid).maybeSingle() : Promise.resolve({ data: null }))
+        : sb.rpc('my_running_grade', { p_class: c.id })
+    ]);
+    if (!body.isConnected) return;
+    const C = cats.data || [];
+    let I = items.data || [];
+    let S, R;
+    if (pv) {        // student view: only released items, and the same math the database uses
+      I = I.filter((i) => i.released);
+      S = Object.fromEntries((scores.data || []).filter((s) => I.some((i) => i.id === s.item_id)).map((s) => [s.item_id, s]));
+      if (!c.release_running_grade) R = { released: false };
+      else {
+        const st = standingOf(C, I, S, c.missing_policy, c.transmutation || [], {}, {});
+        R = { released: true, percent: st.pct, up_grade: st.grade, breakdown: st.det, override: run.data ? run.data.grade : null, bonus: st.obon };
+      }
+    } else {
+      S = Object.fromEntries((scores.data || []).map((s) => [s.item_id, s]));
+      R = (run.data || [])[0];
+    }
+    body.innerHTML = `
+      ${R && R.released ? `<div class="grade-box"><div class="big">${esc(R.override || R.up_grade || '—')}</div>
+        <div><div class="small muted">${R.override ? 'Final grade' : 'Class standing'}</div><strong>${R.percent !== null ? num(R.percent) + '%' : '—'}</strong>
+        ${coversText(C, R.breakdown) || '<div class="muted small">Based on the scores released to you so far.</div>'}
+        ${+R.bonus ? `<div class="small">Includes <strong>+${num(R.bonus)}%</strong> extra credit.</div>` : ''}</div></div>`
+      : '<div class="card small muted">Your teacher hasn\'t released class standings yet. Your released scores are below.</div>'}
+      ${R && R.released && !R.override ? '<div id="whatif"></div>' : ''}
+      ${C.length ? C.map((g) => { const its = I.filter((i) => i.category_id === g.id);
+        const bd = R && R.breakdown ? R.breakdown.find((b) => b.category === g.name) : null;
+        return `<div class="card"><div class="row spread"><div class="card-title">${esc(g.name)}</div>
+          <span class="muted small">${num(g.weight)}% of grade${+g.drop_lowest > 0 ? ` · lowest ${+g.drop_lowest === 1 ? 'score' : g.drop_lowest + ' scores'} dropped` : ''}${bd ? ` · you: <strong>${num(bd.percent)}%</strong>` : ''}</span></div>
+          ${its.length ? `<table class="tbl" style="margin-top:8px"><tbody>${its.map((i) => { const s = S[i.id];
+            return `<tr><td>${esc(i.title)} ${bonusTag(i)}</td><td style="text-align:right">${s ? (s.excused ? '<span class="pill">Excused</span>'
+              : i.bonus === 'overall' ? `<strong>+${num(s.points)}%</strong>` : i.bonus ? `<strong>+${num(s.points)}</strong>`
+              : `<strong>${num(s.points)}</strong><span class="muted">/${num(i.max_points)}</span>`) : '<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table>`
+          : '<div class="muted small" style="margin-top:6px">No released scores yet.</div>'}</div>`; }).join('')
+      : '<div class="empty">No grades yet.</div>'}
+      ${contactHtml()}
+      <p class="muted small">Only you and your teacher can see these scores.</p>`;
+    const wf = document.getElementById('whatif');
+    if (wf) whatIf(wf, c, C, I, S, R);
+  }
+
+  // ---------- "What if…?" calculator (students) ----------
+  // Mirrors compute_grades() in the database (released items only, drop lowest, missing policy,
+  // extra credit, standing over categories with scores, cut (not rounded) to 2 decimals, then transmute).
+  // Runs only on the student's phone: nothing typed here is saved or sent.
+  function standingOf(C, I, S, missing, trans, hypo, catPct) {
+    let sw = 0, sp = 0, obon = 0; const det = [];
+    I.forEach((i) => { if (i.bonus === 'overall') { const s = S[i.id]; if (s && !s.excused && s.points !== null) obon += +s.points; } });
+    C.forEach((g) => {
+      const its = I.filter((i) => i.category_id === g.id);
+      const eff = its.map((i) => {
+        const s = S[i.id]; if (s && s.excused) return null;
+        let pts = hypo[i.id] !== undefined ? hypo[i.id] : (s && s.points !== null && s.points !== undefined ? +s.points : null);
+        if (pts === null && !i.bonus && missing === 'zero') pts = 0;
+        return { i, pts };
+      }).filter(Boolean);
+      const reg = eff.filter((e) => e.pts !== null && !e.i.bonus && +e.i.max_points > 0)
+        .sort((a, b) => a.pts / a.i.max_points - b.pts / b.i.max_points || String(a.i.id).localeCompare(String(b.i.id)));
+      const kept = reg.slice(+g.drop_lowest || 0);
+      let pct = null, cbon = 0;
+      if (kept.length) {
+        const smax = kept.reduce((t, e) => t + +e.i.max_points, 0);
+        pct = g.method === 'average' ? kept.reduce((t, e) => t + e.pts / e.i.max_points, 0) / kept.length * 100
+          : kept.reduce((t, e) => t + e.pts, 0) / smax * 100;
+        const cb = eff.filter((e) => e.i.bonus === 'category' && e.pts !== null).reduce((t, e) => t + e.pts, 0);
+        pct += cb / smax * 100; cbon = cb;
+      } else if (catPct[g.id] !== undefined) pct = catPct[g.id];
+      if (pct !== null && +g.weight > 0) {
+        sw += +g.weight; sp += pct * g.weight;
+        det.push({ category: g.name, weight: +g.weight, percent: Math.floor((pct + 1e-10) * 100) / 100, bonus: cbon });
+      }
+    });
+    if (!sw) return { pct: null, grade: null, det, obon };
+    const pct = Math.floor((Math.min(100, sp / sw + obon) + 1e-10) * 100) / 100;   // cut to 2 decimals, never round up (tiny nudge only absorbs float error)
+    return { pct, grade: transmuteJs(pct, trans), det, obon };
+  }
+  function transmuteJs(p, trans) {
+    const t = (trans || []).slice().sort((a, b) => b.min - a.min).find((e) => p >= +e.min);
+    return t ? t.grade : '5.00';
+  }
+  function whatIf(el, c, C, I, S, R) {
+    const trans = c.transmutation || []; const missing = c.missing_policy;
+    const W = C.filter((g) => +g.weight > 0);
+    if (!W.length) { el.innerHTML = ''; return; }
+    const fields = []; const vals = {}; let extraN = 0;
+    W.forEach((g) => {
+      const its = I.filter((i) => i.category_id === g.id && !i.bonus && +i.max_points > 0);
+      its.filter((i) => !S[i.id] || (!S[i.id].excused && (S[i.id].points === null || S[i.id].points === undefined)))
+        .forEach((i) => fields.push({ key: 'i' + i.id, id: i.id, kind: 'item', label: i.title, sub: g.name, max: +i.max_points }));
+      if (!its.length) fields.push({ key: 'c' + g.id, id: g.id, kind: 'cat', label: g.name, sub: 'no items yet · type your expected %', max: 100 });
+    });
+    const extras = [];                     // future items the student adds: { id, category_id, max_points }
+    el.innerHTML = `<details class="card whatif"><summary><strong>What if…?</strong> <span class="muted small">Try possible scores</span></summary>
+      <p class="muted small" style="margin:8px 0">Type a possible score to see what your class standing would be. Nothing here is saved or sent to your teacher, and it isn't your official grade.</p>
+      <div class="wf-rows"></div>
+      <div class="wf-add"><button type="button" class="btn small ghost" id="wf-add-btn">+ Add a future score</button>
+        <div class="wf-addform" hidden><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+          <select id="wf-add-cat">${W.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select>
+          <span class="small">out of</span><input type="number" inputmode="decimal" min="1" step="any" id="wf-add-max" value="100" style="width:78px">
+          <button type="button" class="btn small primary" id="wf-add-ok">Add</button></div>
+          <div class="muted small">For an item your teacher hasn't posted yet, like another long exam.</div></div></div>
+      <div class="wf-result" id="wf-result"></div>
+      <div class="wf-need"><div class="row" style="gap:8px;flex-wrap:wrap"><strong class="small">What do I need on</strong>
+        <select id="wf-solve"></select><strong class="small">?</strong></div><div id="wf-table"></div></div>
+    </details>`;
+    const rowsEl = el.querySelector('.wf-rows'), solveEl = el.querySelector('#wf-solve'), needEl = el.querySelector('.wf-need');
+    const drawRows = () => {
+      const pick = solveEl.value;
+      rowsEl.innerHTML = fields.length ? fields.map((f) => `<label class="wf-row"><span><strong>${esc(f.label)}</strong><br><span class="muted small">${esc(f.sub)}</span></span>
+        <span class="wf-in"><input type="number" inputmode="decimal" min="0" max="${f.max}" step="any" data-k="${f.key}" placeholder="?" value="${vals[f.key] !== undefined ? esc(vals[f.key]) : ''}"><span class="muted">${f.kind === 'cat' ? '%' : '/ ' + num(f.max)}</span>
+        ${f.extra ? `<button type="button" class="x" data-rm="${f.key}" aria-label="Remove">×</button>` : ''}</span></label>`).join('')
+        : '<div class="muted small" style="padding:6px 0">Everything released so far has a score. Tap <strong>+ Add a future score</strong> to try an upcoming item.</div>';
+      solveEl.innerHTML = fields.map((f) => `<option value="${f.key}" ${f.key === pick ? 'selected' : ''}>${esc(f.label)}</option>`).join('');
+      needEl.hidden = !fields.length;
+      rowsEl.querySelectorAll('input[data-k]').forEach((x) => x.addEventListener('input', () => { vals[x.dataset.k] = x.value; show(); }));
+      rowsEl.querySelectorAll('[data-rm]').forEach((b) => b.onclick = (e) => {
+        e.preventDefault(); const k = b.dataset.rm; const f = fields.find((x) => x.key === k);
+        fields.splice(fields.indexOf(f), 1); extras.splice(extras.findIndex((x) => x.id === f.id), 1); delete vals[k]; drawRows(); show();
+      });
+    };
+    const read = (skip) => {
+      const hypo = {}, catPct = {};
+      fields.forEach((f) => {
+        if (f.key === skip) return;
+        const v = String(vals[f.key] === undefined ? '' : vals[f.key]).trim(); if (v === '') return;
+        const x = Math.max(0, Math.min(f.max, +v)); if (isNaN(x)) return;
+        if (f.kind === 'item') hypo[f.id] = x; else catPct[f.id] = x;
+      });
+      return { hypo, catPct };
+    };
+    // a future item only counts once a score is typed for it (or while solving for it)
+    const items = (hypo) => I.concat(extras.filter((x) => hypo[x.id] !== undefined));
+    const calc = (hypo, catPct) => standingOf(C, items(hypo), S, missing, trans, hypo, catPct);
+    const now = standingOf(C, I, S, missing, trans, {}, {});
+    const show = () => {
+      const { hypo, catPct } = read(null);
+      const any = Object.keys(hypo).length + Object.keys(catPct).length;
+      const w = calc(hypo, catPct);
+      el.querySelector('#wf-result').innerHTML = !any ? (fields.length ? '<div class="muted small">Type a score above to see your possible standing.</div>' : '')
+        : `<div class="grade-box wf-box"><div class="big">${esc(w.grade || '—')}</div><div><div class="small muted">Possible class standing</div>
+          <strong>${w.pct !== null ? num(w.pct) + '%' : '—'}</strong><div class="muted small">Now: ${now.pct !== null ? num(now.pct) + '% → ' + esc(now.grade) : '—'}</div></div></div>`;
+      solve();
+    };
+    const solve = () => {
+      const f = fields.find((x) => x.key === solveEl.value); if (!f) { el.querySelector('#wf-table').innerHTML = ''; return; }
+      const { hypo, catPct } = read(f.key);
+      const at = (v) => { const h = { ...hypo }, cp = { ...catPct }; if (f.kind === 'item') h[f.id] = v; else cp[f.id] = v; return calc(h, cp); };
+      const grades = [...new Set(trans.map((t) => t.grade))].filter((g) => +g <= 3).sort((a, b) => +a - +b);
+      const lo = at(0), hi = at(f.max);
+      const rows = grades.map((g) => {
+        const ok = (r) => r.grade !== null && +r.grade <= +g;
+        if (ok(lo)) return `<tr><td><strong>${esc(g)}</strong> or better</td><td class="muted">already safe, even with 0</td></tr>`;
+        if (!ok(hi)) return `<tr><td><strong>${esc(g)}</strong> or better</td><td class="muted">not reachable with this alone</td></tr>`;
+        let a = 0, b = f.max;
+        for (let n = 0; n < 40; n++) { const m = (a + b) / 2; if (ok(at(m))) b = m; else a = m; }
+        let need = Math.ceil(b * 100 - 1e-6) / 100;
+        while (need < f.max && !ok(at(need))) need = Math.round((need + 0.01) * 100) / 100;
+        return `<tr><td><strong>${esc(g)}</strong> or better</td><td>at least <strong>${num(need)}</strong>${f.kind === 'cat' ? '%' : ' / ' + num(f.max)}</td></tr>`;
+      });
+      const others = Object.keys(hypo).length + Object.keys(catPct).length;
+      el.querySelector('#wf-table').innerHTML = `<table class="tbl" style="margin-top:6px"><tbody>${rows.join('')}</tbody></table>
+        <div class="muted small">${others ? 'Uses the other scores you typed above.' : 'Assumes nothing else changes.'} Based on your teacher's grading setup and the scores released so far.</div>`;
+    };
+    const addBtn = el.querySelector('#wf-add-btn'), addForm = el.querySelector('.wf-addform');
+    addBtn.onclick = () => { addForm.hidden = !addForm.hidden; };
+    el.querySelector('#wf-add-ok').onclick = () => {
+      const g = W.find((x) => x.id === el.querySelector('#wf-add-cat').value);
+      const max = +el.querySelector('#wf-add-max').value;
+      if (!g || !(max > 0)) return toast('Enter how many points it is out of.');
+      extraN += 1; const id = 'future-' + extraN;
+      const n = extras.filter((x) => x.category_id === g.id).length + 1;
+      extras.push({ id, category_id: g.id, title: 'Future item', max_points: max, bonus: null });
+      fields.push({ key: 'x' + id, id, kind: 'item', label: `Upcoming ${g.name.replace(/s$/, '')}${n > 1 ? ' ' + n : ''}`, sub: g.name + ' · not posted yet', max, extra: true });
+      addForm.hidden = true; drawRows(); solveEl.value = 'x' + id; show();
+      const inp = el.querySelector(`[data-k="x${id}"]`); if (inp) inp.focus();
+    };
+    solveEl.onchange = solve;
+    drawRows(); show();
+  }
+
+
+  // =================================================================
+  // SETTINGS (everyone) — name, photo; teacher: storage, backup
+  // =================================================================
+  async function viewSettings() {
+    const p = state.profile; const teacher = p.is_teacher;
+    h(`
+      <a href="#/" class="small">← My classes</a>
+      <h1>Settings</h1>
+      <form class="card" id="me-form">
+        <div class="card-title" style="margin-bottom:10px">Your profile</div>
+        <div class="row" style="gap:14px;margin-bottom:12px">
+          ${avatarHtml(p).replace('class="avatar"', 'class="avatar big-av"')}
+          <div class="row"><input type="file" id="ph-file" accept="image/*" hidden>
+            <button type="button" class="btn small" id="ph-btn">Change photo</button>
+            ${p.photo_url ? '<button type="button" class="btn small ghost" id="ph-google">Use my Google photo</button>' : ''}</div>
+        </div>
+        <div class="field"><label for="me-name">Name shown in KlasMate</label><input id="me-name" type="text" value="${esc(p.full_name || '')}" required></div>
+        <div class="muted small" style="margin-bottom:10px">${esc(p.email)}${teacher ? ' · Teacher' : ''}</div>
+        <div class="row" style="justify-content:flex-end"><button class="btn primary" id="me-save">Save</button></div>
+      </form>
+      ${teacher ? `
+        <div class="card stack" id="storage-card"><div class="card-title">Storage</div><div class="muted small loading">Checking…</div></div>
+        <div class="card stack"><div class="card-title">Back up everything</div>
+          <p class="small" style="margin:0">Downloads one Excel file with all your classes: class lists, gradebooks (every score), assignments and submissions (status, scores, feedback), announcements and materials. Uploaded files themselves are not included. The free plan has no automatic backups, so do this at least at midterms and at the end of the term.</p>
+          <div><button class="btn primary" id="bk-btn">Download backup (.xlsx)</button></div></div>` : ''}
+      <div class="card stack"><div class="card-title">Help</div>
+        <div class="row"><a class="btn small" href="#/help/student">Student guide</a>${teacher ? '<a class="btn small" href="#/help/teacher">Teacher guide</a>' : ''}</div></div>
+      <p class="muted small center-text">KlasMate · version ${esc(APP_VERSION)}</p>`);
+    document.getElementById('me-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('me-save'); busy(btn, true, 'Saving…');
+      const full_name = document.getElementById('me-name').value.trim();
+      const { error } = await sb.from('profiles').update({ full_name }).eq('id', p.id);
+      busy(btn, false);
+      if (error) return toast(friendlyError(error));
+      p.full_name = full_name; saveProfileCache(); renderTopbar(); toast('Saved');
+    });
+    const fi = document.getElementById('ph-file');
+    document.getElementById('ph-btn').onclick = () => fi.click();
+    fi.onchange = async () => {
+      const f0 = fi.files[0]; fi.value = ''; if (!f0) return;
+      try {
+        const f = await shrinkImage(f0, 400, 0.85);
+        const path = `${p.id}/photo-${Date.now()}.jpg`;
+        const { error } = await sb.storage.from('avatars').upload(path, f, { contentType: 'image/jpeg' });
+        if (error) throw error;
+        const url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+        const { error: e2 } = await sb.from('profiles').update({ photo_url: url }).eq('id', p.id); if (e2) throw e2;
+        const { data: old } = await sb.storage.from('avatars').list(p.id);
+        const stale = (old || []).map((o) => `${p.id}/${o.name}`).filter((x) => x !== path);
+        if (stale.length) await sb.storage.from('avatars').remove(stale);
+        p.photo_url = url; saveProfileCache(); toast('Photo updated'); viewSettings();
+      } catch (err) { toast(friendlyError(err)); }
+    };
+    const gp = document.getElementById('ph-google');
+    if (gp) gp.onclick = async () => {
+      const url = (state.session.user.user_metadata || {}).avatar_url || null;
+      const { error } = await sb.from('profiles').update({ photo_url: url }).eq('id', p.id);
+      if (error) return toast(friendlyError(error));
+      p.photo_url = url; saveProfileCache(); toast('Using your Google photo'); viewSettings();
+    };
+    if (!teacher) { renderTopbar(); return; }
+    document.getElementById('bk-btn').onclick = (e) => backupEverything(e.target);
+    storageMeter();
+  }
+  function saveProfileCache() { try { localStorage.setItem(PKEY, JSON.stringify(state.profile)); } catch (e) { /* ignore */ } }
+
+  // Approximate storage used: teacher files + students' submissions (from their recorded sizes).
+  async function storageMeter() {
+    const card = document.getElementById('storage-card'); if (!card) return;
+    const LIMIT = 1024 * 1048576;
+    let teacherBytes = 0, subBytes = 0;
+    try {
+      let offset = 0;
+      for (;;) {
+        const { data } = await sb.storage.from('materials').list(state.profile.id, { limit: 1000, offset });
+        (data || []).forEach((o) => { teacherBytes += (o.metadata && o.metadata.size) || 0; });
+        if (!data || data.length < 1000) break; offset += 1000;
+      }
+      const subs = await fetchAll('submissions', 'files');
+      subs.forEach((s) => (s.files || []).forEach((f) => { subBytes += f.size || 0; }));
+    } catch (e) { /* show what we have */ }
+    if (!card.isConnected) return;
+    const used = teacherBytes + subBytes; const pct = Math.min(100, used / LIMIT * 100);
+    card.innerHTML = `<div class="card-title">Storage</div>
+      <div class="meter"><span style="width:${pct.toFixed(1)}%;background:${pct > 80 ? 'var(--bad)' : pct > 60 ? 'var(--warn)' : 'var(--ok)'}"></span></div>
+      <div class="small"><strong>${fmtSize(used)}</strong> of about 1 GB used (${pct.toFixed(1)}%) · your files ${fmtSize(teacherBytes)} · student submissions ${fmtSize(subBytes)}</div>
+      <div class="muted small">${pct > 80 ? 'Almost full. Download a backup, then delete old assignments (their files go with them) or post big decks as links.' : 'Tip: post big decks as Google Drive or Claude Slides links to save space.'}</div>`;
+  }
+
+  // Read every row of a table (the server sends at most 1000 at a time).
+  async function fetchAll(table, select, build) {
+    const out = []; let from = 0;
+    for (;;) {
+      let q = sb.from(table).select(select).range(from, from + 999);
+      if (build) q = build(q);
+      const { data, error } = await q;
+      if (error) throw error;
+      out.push(...data);
+      if (data.length < 1000) return out;
+      from += 1000;
+    }
+  }
+
+  async function backupEverything(btn) {
+    busy(btn, true, 'Collecting…');
+    try {
+      await loadXlsx();
+      const [classes, roster, cats, items, scores, overrides, asg, subs, anns, annc, mats] = await Promise.all([
+        fetchAll('classes', 'id, course, section, description, join_code, archived, missing_policy, release_running_grade, transmutation, terms(name)'),
+        fetchAll('roster', 'id, class_id, class_no, student_no, surname, first_name, email, status, user_id'),
+        fetchAll('grade_categories', 'id, class_id, name, weight, method, drop_lowest'),
+        fetchAll('grade_items', 'id, class_id, category_id, title, max_points, given_on, released, bonus'),
+        fetchAll('scores', 'item_id, roster_id, points, excused, updated_at'),
+        fetchAll('grade_overrides', 'roster_id, grade, note'),
+        fetchAll('assignments', 'id, class_id, title, due_at, points, late_policy, late_penalty_pct, published'),
+        fetchAll('submissions', 'assignment_id, roster_id, submitted_at, text_answer, files, score, feedback, returned_at'),
+        fetchAll('announcements', 'id, title, body, pinned, published, created_at'),
+        fetchAll('announcement_classes', 'announcement_id, class_id'),
+        fetchAll('materials', 'class_id, topic, title, kind, url, file_name, published, created_at')
+      ]);
+      const C = Object.fromEntries(classes.map((c) => [c.id, `${c.course} – ${c.section}`]));
+      const R = Object.fromEntries(roster.map((r) => [r.id, r]));
+      const I = Object.fromEntries(items.map((i) => [i.id, i]));
+      const G = Object.fromEntries(cats.map((g) => [g.id, g]));
+      const A = Object.fromEntries(asg.map((a) => [a.id, a]));
+      const who = (rid) => { const r = R[rid] || {}; return [r.class_no ?? '', r.student_no ?? '', r.surname || '', r.first_name || '', r.email || '']; };
+      const dt = (d) => d ? new Date(d).toLocaleString('en-PH') : '';
+      const sheets = {
+        Classes: [['Class', 'Term', 'Description', 'Join code', 'Archived', 'Blank scores', 'Standing released', 'Transmutation']]
+          .concat(classes.map((c) => [C[c.id], c.terms ? c.terms.name : '', c.description || '', c.join_code, c.archived ? 'yes' : '', c.missing_policy, c.release_running_grade ? 'yes' : 'no',
+            (c.transmutation || []).map((t) => `${t.grade}≥${t.min}`).join(' ')])),
+        'Class lists': [['Class', 'Class no.', 'Student no.', 'Surname', 'First name', 'UP email', 'Status', 'Signed in']]
+          .concat(roster.map((r) => [C[r.class_id], r.class_no ?? '', r.student_no ?? '', r.surname, r.first_name, r.email, r.status, r.user_id ? 'yes' : 'no'])),
+        Categories: [['Class', 'Category', 'Weight %', 'Method', 'Drop lowest']].concat(cats.map((g) => [C[g.class_id], g.name, g.weight, g.method, g.drop_lowest])),
+        Scores: [['Class', 'Category', 'Item', 'Out of', 'Released', 'Class no.', 'Student no.', 'Surname', 'First name', 'UP email', 'Score', 'Excused', 'Updated']]
+          .concat(scores.map((s) => { const i = I[s.item_id] || {}; const r = R[s.roster_id] || {};
+            return [C[i.class_id], i.bonus === 'overall' ? 'Extra credit (overall %)' : ((G[i.category_id] || {}).name || '') + (i.bonus ? ' (extra credit)' : ''), i.title, i.max_points, i.released ? 'yes' : 'no', ...who(s.roster_id), s.points ?? '', s.excused ? 'EX' : '', dt(s.updated_at)]; })),
+        'Final grade overrides': [['Class', 'Class no.', 'Student no.', 'Surname', 'First name', 'UP email', 'Grade', 'Note']]
+          .concat(overrides.map((o) => [C[(R[o.roster_id] || {}).class_id], ...who(o.roster_id), o.grade, o.note || ''])),
+        Submissions: [['Class', 'Assignment', 'Due', 'Class no.', 'Student no.', 'Surname', 'First name', 'UP email', 'Turned in', 'Late', 'Typed answer', 'Files', 'Score', 'Out of', 'Feedback', 'Returned']]
+          .concat(subs.map((s) => { const a = A[s.assignment_id] || {};
+            return [C[a.class_id], a.title, dt(a.due_at), ...who(s.roster_id), dt(s.submitted_at), s.submitted_at && a.due_at && new Date(s.submitted_at) > new Date(a.due_at) ? 'late' : '',
+              s.text_answer || '', (s.files || []).map((f) => f.name).join('; '), s.score ?? '', a.points, s.feedback || '', dt(s.returned_at)]; })),
+        Announcements: [['Posted', 'Title', 'Message', 'Classes', 'Pinned', 'Visible']]
+          .concat(anns.map((a) => [dt(a.created_at), a.title, a.body, annc.filter((x) => x.announcement_id === a.id).map((x) => C[x.class_id]).join(', '), a.pinned ? 'yes' : '', a.published ? 'yes' : 'no'])),
+        Materials: [['Class', 'Week/topic', 'Title', 'Type', 'Link or file', 'Visible', 'Added']]
+          .concat(mats.map((m) => [C[m.class_id], m.topic, m.title, m.kind, m.url || m.file_name || '', m.published ? 'yes' : 'no', dt(m.created_at)]))
+      };
+      const wb = window.XLSX.utils.book_new();
+      for (const [name, rows] of Object.entries(sheets)) {
+        const ws = window.XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = rows[0].map((hd) => ({ wch: Math.min(40, Math.max(10, String(hd).length + 4)) }));
+        window.XLSX.utils.book_append_sheet(wb, ws, name);
+      }
+      window.XLSX.writeFile(wb, `KlasMate backup ${new Date().toISOString().slice(0, 10)}.xlsx`);
+      toast(`Backup downloaded: ${classes.length} classes, ${roster.length} students, ${scores.length} scores`);
+    } catch (err) { toast(friendlyError(err)); } finally { busy(btn, false); }
+  }
+
+  // =================================================================
+  // HELP (user manuals)
+  // =================================================================
+  function viewHelp(which) {
+    const teacher = state.profile && state.profile.is_teacher;
+    if (which === 'teacher' && !teacher) which = 'student';
+    const S = (t, body) => `<section class="card help"><h2>${t}</h2>${body}</section>`;
+    const student = `
+      <h1>Student guide</h1>
+      <p class="muted">KlasMate is your class portal for announcements, decks, assignments and grades.</p>
+      ${S('1. Signing in', `<ol><li>Open <strong>klasmate.justinmesias.com</strong>.</li><li>Tap <strong>Sign in with your UP Google account</strong> and choose your <strong>@up.edu.ph</strong> account. Personal Gmail accounts are not accepted.</li>
+        <li>Your classes appear automatically if your teacher uploaded the class list. If not, type the <strong>join code</strong> your teacher gave and tap <strong>Request to join</strong>, then wait for approval.</li></ol>`)}
+      ${S('2. Put it on your phone', `<ul><li><strong>iPhone:</strong> open the link in Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li><li><strong>Android:</strong> in Chrome or Brave, tap <strong>⋮</strong>, then <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+        <li>If the text looks tiny, turn off <strong>Desktop site</strong> in your browser's ⋮ menu.</li></ul>`)}
+      ${S('3. Inside a class', `<ul><li><strong>Stream:</strong> announcements. 📌 Pinned posts stay on top. Tap 📎 to open attachments.</li><li><strong>Materials:</strong> decks and links, by week or topic.</li>
+        <li><strong>Assignments:</strong> what's due and your status: <em>Not yet turned in, Turned in, Turned in late, Missing, Graded</em>.</li><li><strong>My grades:</strong> your released scores and your class standing. Open <em>What if…?</em> to try possible scores for things not graded yet (for example the final exam) and see what you need for each grade. It's only a calculator: nothing is saved or sent.</li></ul>`)}
+      ${S('4. Turning in work', `<ol><li>Open the assignment and read the instructions.</li><li>Type your answer and/or tap <strong>+ Add a file or photo</strong>. Photos are made smaller automatically before uploading.</li>
+        <li>Tap <strong>Turn in</strong>. You can change your work and turn it in again until your teacher returns it (or the deadline passes, if late work isn't accepted).</li><li>When it's returned, you'll see your score and your teacher's feedback.</li></ol>`)}
+      ${S('5. Your grades', `<ul><li>You see only scores your teacher has <strong>released</strong>.</li><li><strong>Class standing</strong> counts only the parts of the grade that already have scores, for example before the project it is out of the other 80%. It is transmuted to the UP scale (1.00–5.00).</li>
+        <li>Your standing is not your final grade until the term ends.</li></ul>`)}
+      ${S('6. Privacy', `<p>Only you and your teacher can see your scores, submissions and files. Other students cannot see your name or anything about you. This is enforced by the database itself, in line with the Data Privacy Act of 2012.</p>`)}
+      ${S('Problems?', `<ul><li><strong>"KlasMate only accepts UP accounts"</strong>: sign out of Google and sign in with your @up.edu.ph account.</li><li><strong>Your class isn't showing</strong>: tell your teacher your UP email so they can add you.</li>
+        <li><strong>Something looks old</strong>: close the app fully and open it again.</li></ul>`)}`;
+    const teacherG = `
+      <h1>Teacher guide</h1>
+      <p class="muted">Everything you can do in KlasMate, in the order you'll usually do it.</p>
+      ${S('1. Classes and class lists', `<ul><li>New teachers: sign in, then tap <strong>Request access to teach</strong> on the home page. You can create classes once the KlasMate admin approves you.</li><li><strong>+ New class</strong> on the home screen. Set the term in the class's <strong>Settings</strong>.</li>
+        <li><strong>People › Upload class list</strong>: the ISKOLAR class roster PDF, or a CSV/Excel file with Class no., Surname, First name, UP email. Students with non-UP emails are skipped; add them later with <strong>+ Add one</strong>.</li>
+        <li><strong>Join code</strong> (Settings): students request to join; approve them under People. Turn joining off when the list is complete.</li><li><strong>Drop</strong> keeps a student's scores; <strong>Delete</strong> removes everything.</li><li><strong>👁 Student view</strong> (top of each class): see the class as a student does. Choose a student from your list, or <em>A new student</em>. Drafts, hidden materials and unreleased scores disappear, just as they do for students. It's read-only and the student isn't told. Tap <strong>Exit</strong> to go back.</li></ul>`)}
+      ${S('2. Announcements and materials', `<ul><li><strong>Stream › + New announcement</strong>: tick several classes to post once to all of them. Pin important posts.</li>
+        <li><strong>Materials › + Add material</strong>: a link or a file under a week or topic. <strong>Hide</strong> keeps a deck as a draft.</li><li>Save space: post big decks as links.</li></ul>`)}
+      ${S('3. Assignments (work students turn in)', `<ul><li><strong>Assignments › + New assignment</strong>: due date, points, what students can submit, late policy, and which classes. It adds a column to the gradebook.</li>
+        <li>Tap a student to grade. <strong>Save</strong> keeps the score private; <strong>Save &amp; return</strong> shows it to the student. <strong>Return all</strong> returns every saved score.</li>
+        <li>For paper work, open a student and enter a score even if they turned in nothing online.</li></ul>`)}
+      ${S('4. Gradebook', `<ul><li><strong>Setup</strong>: categories and weights, and the transmutation table (Math 10 and the standard table are built in). <strong>Also apply this setup to other classes</strong> copies it.</li>
+        <li><strong>+ Add item</strong> for exams and quizzes (no submission needed). Type scores in the grid; <strong>ex</strong> excuses a student; blank leaves it out.</li>
+        <li><strong>Import scores</strong>: TsekMate's <em>Scores CSV</em> (matched by class no. and section) or any sheet with UP emails.</li>
+        <li><strong>Release</strong>: 🔒 items are hidden; <strong>Release all</strong> shows them. The <strong>class standing</strong> switch shows students their standing and transmuted grade.</li>
+        <li><strong>Class standing</strong> counts only categories with scores. For a lab-only class, weights can add to less than 100%.</li>
+        <li><strong>Extra credit</strong>: in <strong>+ Add item</strong>, choose <em>Extra credit in a category</em> (points added without raising the total) or <em>on the overall standing</em> (the score is % points, e.g. 2 = +2%). Students without it lose nothing; leave them blank.</li>
+        <li>Tap a student's name for their breakdown and a <strong>final grade override</strong> (INC, DRP…). <strong>Export</strong> gives Excel or CSV.</li></ul>`)}
+      ${S('5. Settings, backup and upkeep', `<ul><li><strong>Settings</strong> (your photo menu): your name and photo, <strong>storage used</strong>, and <strong>Download backup</strong>. Back up at midterms and at the end of the term.</li>
+        <li>The keep-alive on GitHub pings the database every 3 days so it doesn't pause over breaks.</li><li>Updates: upload the new files from Desktop › Mate Apps › KlasMate (f. UPgrade) › public to GitHub (never config.js); the version number at the bottom tells you which version is live.</li></ul>`)}`;
+    h(`<a href="${which === 'teacher' ? '#/settings' : '#/'}" class="small">← Back</a>
+      ${teacher ? `<nav class="tabs"><a class="tab ${which !== 'teacher' ? 'active' : ''}" href="#/help/student">Student guide</a><a class="tab ${which === 'teacher' ? 'active' : ''}" href="#/help/teacher">Teacher guide</a></nav>` : ''}
+      ${which === 'teacher' ? teacherG : student}`);
+  }
+
+  // =================================================================
+  // ADMIN: teachers and storage (only the KlasMate admin; enforced by the km_ functions in the database)
+  // =================================================================
+  async function viewAdmin() {
+    if (!state.access) await loadAccess().catch(() => null);
+    if (!isAdmin()) { location.hash = '#/'; return; }
+    h(`<a href="#/" class="small">← My classes</a><h1>Teachers and storage</h1><div class="muted loading">Loading…</div>`);
+    const [ov, st, us] = await Promise.all([sb.rpc('km_admin_overview'), sb.rpc('km_admin_storage'), sb.rpc('km_my_classes_usage')]);
+    if (ov.error) return h(`<a href="#/" class="small">← My classes</a><h1>Teachers and storage</h1>${errorBox(ov.error)}`);
+    const O = ov.data; const D = st.data || { db_bytes: 0, files: {} }; const U = us.data || [];
+    state.access.pending = O.requests.length; renderTopbar();
+    const meter = (used, limit) => { const pct = Math.min(100, used / limit * 100);
+      return `<div class="meter"><span style="width:${pct.toFixed(1)}%;background:${pct > 80 ? 'var(--bad)' : pct > 60 ? 'var(--warn)' : 'var(--ok)'}"></span></div>
+        <div class="small"><strong>${fmtSize(used)}</strong> of ${limit >= 1073741824 ? '1 GB' : Math.round(limit / 1048576) + ' MB'} (${pct.toFixed(1)}%)</div>`; };
+    const files = D.files || {}; const fileTotal = (+files.materials || 0) + (+files.submissions || 0) + (+files.avatars || 0);
+    const when = (t) => t ? new Date(t).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+    h(`<a href="#/" class="small">← My classes</a>
+      <h1>Teachers and storage</h1>
+      <p class="muted small">Only you see this page. Each teacher sees only their own classes, students and grades; you can't open theirs either.</p>
+
+      <div class="card stack"><div class="card-title">Requests to teach ${O.requests.length ? `<span class="pill bad">${O.requests.length} waiting</span>` : ''}</div>
+        ${O.requests.length ? O.requests.map((r) => `<div class="row spread adm-row">
+            <div><strong>${esc(r.full_name || r.email)}</strong><br><span class="muted small">${esc(r.email)} · asked ${when(r.requested_at)}</span></div>
+            <div class="row"><button class="btn small primary" data-approve="${r.user_id}">Approve</button><button class="btn small" data-decline="${r.user_id}">Decline</button></div></div>`).join('')
+          : '<div class="muted small">No requests waiting.</div>'}</div>
+
+      <div class="card stack"><div class="card-title">Add a teacher directly</div>
+        <form class="row" id="adm-add"><input id="adm-email" type="email" placeholder="name@up.edu.ph" required style="flex:1;min-width:180px">
+          <button class="btn primary" id="adm-add-btn">Add teacher</button></form>
+        <div class="muted small">If they haven't signed in yet, they become a teacher the first time they do.</div>
+        ${O.invites.length ? `<div class="small" style="margin-top:6px"><strong>Added, not signed in yet</strong></div>` + O.invites.map((i) => `<div class="row spread adm-row">
+            <span class="small">${esc(i.email)}</span><button class="btn small" data-cancel="${esc(i.email)}">Cancel</button></div>`).join('') : ''}</div>
+
+      <div class="card stack"><div class="card-title">Approved teachers (${O.teachers.length})</div>
+        ${O.teachers.map((t) => `<div class="row spread adm-row">
+            <div><strong>${esc(t.full_name || t.email)}</strong> ${t.is_admin ? '<span class="pill maroon">Admin</span>' : ''}<br><span class="muted small">${esc(t.email)} · ${t.classes} class${t.classes === 1 ? '' : 'es'}</span></div>
+            ${t.is_admin ? '' : `<button class="btn small" data-remove="${t.user_id}" data-name="${esc(t.full_name || t.email)}">Remove</button>`}</div>`).join('')}
+        <div class="muted small">Removing a teacher closes their classes to them but keeps all their data. Approving them again gives everything back.</div></div>
+
+      <div class="card stack"><div class="card-title">Storage (Supabase Free)</div>
+        <div class="small"><strong>Database</strong> — whole project, shared with OpisMate</div>${meter(+D.db_bytes || 0, 500 * 1048576)}
+        <div class="small" style="margin-top:8px"><strong>Uploaded files</strong> — decks ${fmtSize(+files.materials || 0)}, student work ${fmtSize(+files.submissions || 0)}, photos ${fmtSize(+files.avatars || 0)}</div>${meter(fileTotal, 1024 * 1048576)}
+        <div class="muted small">Scores and typed answers are tiny; PDFs and photos fill space. Past 80%, clean up old classes below.</div></div>
+
+      <div class="card stack"><div class="card-title">Clean up old classes (yours)</div>
+        <div class="alert warn small" style="margin:0"><strong>Download your records first:</strong> deleting removes the class list, scores, submissions and student files for good.
+          <div style="margin-top:6px"><button class="btn small" id="adm-backup">Download backup (.xlsx)</button></div></div>
+        ${U.length ? U.map((c) => `<div class="row spread adm-row">
+            <div><strong>${esc(c.course)} – ${esc(c.section)}</strong> ${c.archived ? '<span class="pill">Archived</span>' : ''}<br>
+              <span class="muted small">${c.students} student${+c.students === 1 ? '' : 's'} · ${c.files} file${+c.files === 1 ? '' : 's'} (${fmtSize(+c.file_bytes || 0)})</span></div>
+            ${c.archived ? `<button class="btn small danger" data-del="${c.class_id}" data-sec="${esc(c.section)}" data-name="${esc(c.course + ' – ' + c.section)}">Delete…</button>`
+                         : '<span class="muted tiny">Archive first<br>(class › Settings)</span>'}</div>`).join('') : '<div class="muted small">No classes.</div>'}</div>
+      <dialog id="adm-dlg"></dialog>`);
+
+    const act = async (btn, fn, args, ok) => {
+      busy(btn, true, '…'); const { data, error } = await sb.rpc(fn, args);
+      if (error) { busy(btn, false); return toast(friendlyError(error)); }
+      toast(typeof ok === 'function' ? ok(data) : ok); await loadAccess(); viewAdmin();
+    };
+    $app.querySelectorAll('[data-approve]').forEach((b) => b.onclick = () => act(b, 'km_admin_decide', { p_user: b.dataset.approve, p_approve: true }, 'Approved. They can create classes now.'));
+    $app.querySelectorAll('[data-decline]').forEach((b) => b.onclick = () => act(b, 'km_admin_decide', { p_user: b.dataset.decline, p_approve: false }, 'Request declined'));
+    $app.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = () => act(b, 'km_admin_cancel_invite', { p_email: b.dataset.cancel }, 'Cancelled'));
+    $app.querySelectorAll('[data-remove]').forEach((b) => b.onclick = () => {
+      if (!confirm(`Remove ${b.dataset.name} as a teacher? Their classes close to them, but nothing is deleted.`)) return;
+      act(b, 'km_admin_remove_teacher', { p_user: b.dataset.remove }, 'Teacher removed');
+    });
+    document.getElementById('adm-add').addEventListener('submit', (e) => {
+      e.preventDefault();
+      act(document.getElementById('adm-add-btn'), 'km_admin_add_teacher', { p_email: document.getElementById('adm-email').value },
+        (r) => r === 'invited' ? 'Added. They become a teacher when they first sign in.' : 'Added as a teacher.');
+    });
+    document.getElementById('adm-backup').onclick = (e) => backupEverything(e.currentTarget);
+    $app.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => deleteClassDialog(b.dataset.del, b.dataset.name, b.dataset.sec));
+  }
+
+  function deleteClassDialog(id, name, section) {
+    const dlg = document.getElementById('adm-dlg');
+    dlg.innerHTML = `<form method="dialog" class="stack">
+      <h2 style="margin:0">Delete ${esc(name)}?</h2>
+      <p class="small" style="margin:0">This permanently deletes the class list, gradebook, assignments, submissions and student files. It cannot be undone.</p>
+      <label class="row small" style="font-weight:400"><input type="checkbox" id="del-bk"> I have downloaded a backup of my records.</label>
+      <div class="field"><label for="del-type">Type the section <strong>${esc(section)}</strong> to confirm</label><input id="del-type" autocomplete="off"></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel">Cancel</button><button class="btn danger" id="del-go" value="go" disabled>Delete permanently</button></div></form>`;
+    const go = dlg.querySelector('#del-go');
+    const check = () => { go.disabled = !(dlg.querySelector('#del-bk').checked && dlg.querySelector('#del-type').value.trim() === section); };
+    dlg.querySelector('#del-bk').onchange = check; dlg.querySelector('#del-type').oninput = check;
+    go.onclick = async (e) => {
+      e.preventDefault(); busy(go, true, 'Deleting…');
+      try {
+        const { data: names, error } = await sb.rpc('km_class_files', { p_class: id });
+        if (error) throw error;
+        const list = (names || []).map((r) => typeof r === 'string' ? r : r.km_class_files);
+        for (let k = 0; k < list.length; k += 100) {
+          const { error: re } = await sb.storage.from('submissions').remove(list.slice(k, k + 100));
+          if (re) throw re;
+        }
+        const { error: de } = await sb.from('classes').delete().eq('id', id);
+        if (de) throw de;
+        dlg.close(); toast(`${name} deleted`); viewAdmin();
+      } catch (err) { busy(go, false); toast(friendlyError(err)); }
+    };
+    dlg.showModal();
+  }
+
+  // =================================================================
+  // DATABASE UPDATE CHECK (teachers only): is every SQL update installed?
+  // Each update adds something we can look for; a missing one gets named in a banner.
+  // =================================================================
+  const DB_UPDATES = [
+    ['02_student_number.sql', () => sb.from('roster').select('student_no').limit(0)],
+    ['03_grading_drafts.sql', () => sb.from('grading_drafts').select('assignment_id').limit(0)],
+    ['04_gradebook.sql', () => sb.from('grade_overrides').select('roster_id').limit(0)],
+    ['05_keepalive.sql', () => sb.rpc('ping')],
+    ['06_extra_credit.sql', () => sb.from('grade_items').select('bonus').limit(0)],
+    ['07_no_round_up.sql', () => sb.rpc('grading_rules')],
+    ['08_teacher_approval.sql', () => sb.rpc('km_my_access')]
+  ];
+  let dbCheck = null;   // { missing: [...], stale: bool } once checked
+  let dbCheckStarted = false;
+  async function checkDatabase() {
+    if (dbCheck || !state.profile || !state.profile.is_teacher || !navigator.onLine) return dbCheck;
+    const missing = []; let stale = false;
+    let results;
+    try { results = await Promise.all(DB_UPDATES.map(([, probe]) => probe())); } catch (e) { return null; }
+    for (let k = 0; k < DB_UPDATES.length; k++) {
+      const { error } = results[k];
+      if (!error) continue;
+      const m = (error.message || '') + ' ' + (error.code || '');
+      if (isNetErr(m)) return null;                        // offline: try again later
+      if (/schema cache/i.test(m)) stale = true;
+      if (/does not exist|could not find|schema cache|42P01|42703|42883|PGRST20[2-5]/i.test(m)) missing.push(DB_UPDATES[k][0]);
+    }
+    dbCheck = { missing, stale };
+    return dbCheck;
+  }
+  function dbBannerHtml() {
+    if (!dbCheck || !dbCheck.missing.length) return '';
+    return `<div class="alert bad dbwarn"><strong>Database update needed</strong> (only you see this).
+      In <strong>Supabase › SQL Editor</strong>, run ${dbCheck.missing.map((f) => `<code>${esc(f)}</code>`).join(', then ')}
+      from Desktop › Mate Apps › KlasMate (f. UPgrade) › source › supabase${dbCheck.missing.length > 1 ? ', in that order' : ''}.
+      Then run <code>notify pgrst, 'reload schema';</code> and refresh this page.
+      Some parts of KlasMate won't work until then; your data is safe.</div>`;
+  }
+  function showDbBanner() {
+    document.getElementById('dbwarn-slot')?.remove();
+    const html = dbBannerHtml(); if (!html) return;
+    const slot = document.createElement('div'); slot.id = 'dbwarn-slot'; slot.innerHTML = html;
+    $app.prepend(slot);
+  }
+
+  // ---------- router ----------
+  async function route() {
+    $app.classList.remove('wide');
+    if (!state.session) return viewSignIn();
+    if (!state.profile) {
+      const cached = cachedProfile();
+      if (cached) {   // start at once with the remembered profile; refresh it quietly
+        state.profile = cached;
+        loadProfile().then(() => {
+          if (!state.profile) return signOut();
+          if (state.profile.is_teacher !== cached.is_teacher) route(); else renderTopbar();
+        }).catch(() => {});
+      } else {
+        if (!navigator.onLine) { renderTopbar(); return h(`<div style="margin-top:12vh">${errorBox(new Error('offline'))}</div>`); }
+        try { await loadProfile(); } catch (e) {
+          if (friendlyError(e) === OFFLINE_MSG) { renderTopbar(); return h(`<div style="margin-top:12vh">${errorBox(e)}</div>`); }
+          state.authError = friendlyError(e);
+        }
+        if (!state.profile) { await sb.auth.signOut(); state.session = null; return viewSignIn(); }
+      }
+    }
+    renderTopbar();
+    if (!state.access && navigator.onLine) loadAccess().then(() => { if (state.session) renderTopbar(); }).catch(() => {});
+    const parts = location.hash.replace(/^#\/?/, '').split('/');
+    if (!navigator.onLine && parts[0] !== 'help') {   // don't wait on retries: say so at once
+      return h(`<div style="margin-top:12vh">${errorBox(new Error('offline'))}</div>
+        <p class="muted small center-text">Your classes, grades and files stay safely online and are not stored on this phone.</p>`);
+    }
+    if (state.preview && !(parts[0] === 'class' && parts[1] === state.preview.classId)) state.preview = null;
+    if (parts[0] === 'class' && parts[1]) return viewClass(parts[1], parts.slice(2).join('/'));
+    if (parts[0] === 'settings') return viewSettings();
+    if (parts[0] === 'admin') return viewAdmin();
+    if (parts[0] === 'help') return viewHelp(parts[1]);
+    return viewHome();
+  }
+  window.addEventListener('hashchange', route);
+
+  // First call (INITIAL_SESSION) starts the app; later calls react to sign-in/out.
+  sb.auth.onAuthStateChange((event, session) => {
+    const before = state.session && state.session.user.id;
+    const after = session && session.user.id;
+    state.session = session;
+    if (event === 'INITIAL_SESSION' || before !== after) {
+      state.profile = null; state.access = null;
+      setTimeout(route, 0);   // never await Supabase inside this callback
+    }
+  });
+
+  // ---------- installable app ----------
+  let deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
+  // ---------- "Check for updates" (footer) ----------
+  // Asks GitHub for the newest config.js (skipping every cache). If its version differs from the one
+  // running, clears the app's saved copy and reloads fresh files. Class data is never touched.
+  async function checkForUpdate(btn) {
+    const mine = APP_VERSION;
+    if (!navigator.onLine) return toast('You are offline. Connect to the internet, then check again.');
+    btn.disabled = true; btn.textContent = 'Checking…';
+    try {
+      // version.json is written by the build; config.js (Supabase keys) is never re-uploaded
+      const res = await fetch('version.json?check=' + Date.now(), { cache: 'no-store' });
+      const latest = res.ok ? ((await res.json()) || {}).version : null;
+      if (!latest) throw new Error('no version');
+      if (latest === mine) {
+        btn.disabled = false; btn.textContent = 'Check for updates';
+        return toast('You have the latest version (v' + mine + ').');
+      }
+      btn.textContent = 'Updating to v' + latest + '…';
+      toast('Updating to v' + latest + '…');
+      if ('caches' in window) { for (const k of await caches.keys()) if (k.startsWith('upgrade-')) await caches.delete(k); }
+      if ('serviceWorker' in navigator) { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); }
+      await Promise.all(['./', 'index.html'].map((u) => fetch(u, { cache: 'reload' }).catch(() => null)));
+      location.reload();
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Check for updates';
+      toast('Could not check right now. Try again in a minute.');
+    }
+  }
+  const updBtn = document.getElementById('check-update');
+  if (updBtn) updBtn.addEventListener('click', () => checkForUpdate(updBtn));
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+})();
